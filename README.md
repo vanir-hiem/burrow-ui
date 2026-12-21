@@ -36,6 +36,9 @@ tagged version when it is built.
 </script>
 ```
 
+An app that keeps its own class names tells the movement what to use:
+`BurrowUI.start({ parts: '.card,button', pull: '.card', card: '.card' })`.
+
 The CSS works on its own. An app that wants no movement leaves out `BurrowUI.start()`.
 
 ## Skins

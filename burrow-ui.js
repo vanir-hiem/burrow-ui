@@ -4,7 +4,8 @@
   const SKINS = { classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
   const PARTS = ['.bu-card', '.bu-btn', '.bu-btn2', '.bu-tab', '.bu-chip'].map((s) => s + ':not(:disabled)').join();
   const STILL = '[data-bu-still],dialog,[popover]'; // the browser draws pop-ups above everything, so the ring would be hidden under them
-  const opt = { wave: true, magnetic: true, colour: '#3ef0ff', calm: false };
+  const opt = { wave: true, magnetic: true, colour: '#3ef0ff', calm: false, 
+    parts: PARTS, pull: null, card: '.bu-card' }; // an app with its own class names: what the wave goes round, what leans (parts, if not given), and which are cards
   let started = false, sync = () => {};
 
   function setSkin(id) {
@@ -28,10 +29,10 @@
       pullRaf = 0;
       const next = new Set();
       if (opt.magnetic && !still()) {
-        const els = [...document.querySelectorAll(PARTS)].filter((e) => e.offsetParent && !e.closest(STILL) && !e.parentElement.closest('.bu-card'));
+        const els = [...document.querySelectorAll(opt.pull || opt.parts)].filter((e) => e.offsetParent && !e.closest(STILL) && !e.parentElement.closest(opt.card));
         const rects = els.map((e) => e.getBoundingClientRect()); // read everything first, then write, so layout runs once
         els.forEach((e, i) => {
-          const r = rects[i], big = e.matches('.bu-card'), reach = big ? 24 : 46, most = big ? 4 : 7;
+          const r = rects[i], big = e.matches(opt.card), reach = big ? 24 : 46, most = big ? 4 : 7;
           const d = Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom));
           if (d > reach || r.width > innerWidth * .9) return;
           const k = most * (1 - d / reach);
@@ -87,9 +88,9 @@
       raf = requestAnimationFrame(frame); // also when calm, so the outline follows scrolling
     }
     const aim = (el) => { target = el && !el.closest(STILL) ? el : null; if (!raf) raf = requestAnimationFrame(frame); };
-    document.addEventListener('pointerover', (e) => aim(e.target.closest(PARTS)));
+    document.addEventListener('pointerover', (e) => aim(e.target.closest(opt.parts)));
     html.addEventListener('pointerleave', () => aim(null));
-    document.addEventListener('focusin', (e) => aim(e.target.matches(':focus-visible') ? e.target.closest(PARTS) : null));
+    document.addEventListener('focusin', (e) => aim(e.target.matches(':focus-visible') ? e.target.closest(opt.parts) : null));
     document.addEventListener('focusout', () => { if (target && !target.matches(':hover')) aim(null); });
 
     sync = () => {
