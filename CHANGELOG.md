@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0 (2026-12-21)
+- `BurrowUI.start({ parts, pull, card })`: an app that keeps its own class names can say what the wave goes round, what leans toward the pointer and which of those are cards.
+
 ## 0.1.0 (2026-12-21)
 First version.
 - Nine skins: Classic, Dark, Sunrise, Lilac, Dusk, Midnight, Glass, Paper and Notebook.
