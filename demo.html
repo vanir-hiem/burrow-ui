@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-bu-skin="classic"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burrow UI</title>
+<link rel="stylesheet" href="burrow-ui.css">
+<style>
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+.app>nav{padding:18px 12px;display:grid;gap:8px;align-content:start}
+main{padding:24px;display:grid;gap:18px;align-content:start}
+.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.cards>*{display:grid;gap:12px;align-content:start}
+.bu-field{width:100%;box-sizing:border-box}#skin{width:auto}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><div class="app">
+<nav class="bu-bar" aria-label="Main"><h1 class="bu-title">Burrow UI</h1>
+  <button class="bu-tab" aria-current="page">Parts</button><button class="bu-tab">Another page</button>
+  <input class="bu-field" placeholder="Search" aria-label="Search"><button class="bu-btn" data-icon="download">Export</button></nav>
+<main class="bu-page">
+  <div class="line"><label for="skin">Skin</label><select class="bu-field" id="skin"></select>
+    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="wave" checked>Wave outline</label>
+    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="magnetic" checked>Magnetic pull</label></div>
+  <div class="line"><div class="bu-tabs" role="group" aria-label="Sample tabs"><button class="bu-tab" aria-pressed="true">Overview</button><button class="bu-tab" aria-pressed="false">History</button></div>
+    <button class="bu-btn" data-icon="check">Main button</button><button class="bu-btn2" data-icon="settings">Quiet button</button><button class="bu-btn" disabled>Not now</button></div>
+  <div class="cards">
+    <section class="bu-card"><h2 class="bu-title">Card</h2><span class="bu-quiet">Quieter words</span>
+      <div class="bu-row">Row</div><div class="bu-row bu-ok">Going well</div><div class="bu-row bu-warn">Needs a look</div><div class="bu-row bu-bad">Stopped</div>
+      <div class="line"><button class="bu-btn">Restart</button><button class="bu-btn2">Snooze</button></div></section>
+    <section class="bu-card"><h2 class="bu-title">Fields</h2><input class="bu-field" placeholder="Type here" aria-label="Sample field"><textarea class="bu-field" rows="3" aria-label="Sample text">Some text</textarea>
+      <div class="bu-meter" role="progressbar" aria-label="Sample progress" aria-valuenow="60"><i style="width:60%"></i></div>
+      <div class="line"><span class="bu-chip">Chip</span><button class="bu-chip" aria-pressed="true">Chosen</button><span class="bu-chip bu-ok">Good</span><span class="bu-chip bu-warn">Warning</span><span class="bu-chip bu-bad">Trouble</span></div></section>
+    <section class="bu-card"><h2 class="bu-title">Floating</h2>
+      <div class="bu-menu"><button>Rename</button><button>Delete</button></div>
+      <div class="bu-msg bu-ok">Saved</div><button class="bu-btn2" id="open">Open a pop-up</button></section>
+    <section class="bu-card" data-bu-still><h2 class="bu-title">Still</h2><span class="bu-quiet">No wave or pull in here</span><button class="bu-btn2">Quiet button</button></section>
+  </div>
+  <div class="line" id="icons"></div>
+</main></div>
+<dialog class="bu-pop" id="pop"><h2 class="bu-title">Pop-up</h2><p>Above everything else.</p><form method="dialog"><button class="bu-btn">Close</button></form></dialog>
+<script src="burrow-ui.js"></script><script src="icons.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+document.querySelectorAll('[data-icon]').forEach((b) => b.insertAdjacentHTML('afterbegin', BurrowUI.icon(b.dataset.icon, 16)));
+$('icons').innerHTML = BurrowUI.ICONS.map((n) => `<span title="${n}">${BurrowUI.icon(n)}</span>`).join('');
+$('skin').innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+$('skin').onchange = (e) => BurrowUI.setSkin(e.target.value);
+$('wave').onchange = (e) => BurrowUI.set({ wave: e.target.checked });
+$('magnetic').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
+$('open').onclick = () => $('pop').showModal();
+$('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin'));
+BurrowUI.start();
+</script></body></html>
