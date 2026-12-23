@@ -17,7 +17,8 @@ main{padding:24px;display:grid;gap:18px;align-content:start}
   <input class="bu-field" placeholder="Search" aria-label="Search"><button class="bu-btn" data-icon="download">Export</button></nav>
 <main class="bu-page">
   <div class="line"><label for="skin">Skin</label><select class="bu-field" id="skin"></select>
-    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="wave" checked>Wave outline</label>
+    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="wave" checked>Outline</label>
+    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="ripple" checked>Wave animation</label>
     <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="magnetic" checked>Magnetic pull</label></div>
   <div class="line"><div class="bu-tabs" role="group" aria-label="Sample tabs"><button class="bu-tab" aria-pressed="true">Overview</button><button class="bu-tab" aria-pressed="false">History</button></div>
     <button class="bu-btn" data-icon="check">Main button</button><button class="bu-btn2" data-icon="settings">Quiet button</button><button class="bu-btn" disabled>Not now</button></div>
@@ -44,6 +45,7 @@ $('icons').innerHTML = BurrowUI.ICONS.map((n) => `<span title="${n}">${BurrowUI.
 $('skin').innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
 $('skin').onchange = (e) => BurrowUI.setSkin(e.target.value);
 $('wave').onchange = (e) => BurrowUI.set({ wave: e.target.checked });
+$('ripple').onchange = (e) => BurrowUI.set({ ripple: e.target.checked });
 $('magnetic').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
 $('open').onclick = () => $('pop').showModal();
 $('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin'));
