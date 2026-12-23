@@ -12,7 +12,8 @@ drawn seven different ways. A change to a button had to be made in every app, an
 - It holds colours, skins, parts, movement and icons. Page layouts stay in each app.
 - A skin only sets values. Glass is a skin like any other, not a set of overrides.
 - Every rule sits in one cascade layer, so an app can overrule it without `!important`.
-- The same parts everywhere, but an app may open in its own skin: Burrow Server in Paper, Burrow Writer in Notebook.
+- The same parts everywhere, and every app opens in Glass on a fresh install (changed 2026-12-23; Burrow Server used to
+  open in Paper, Burrow Writer in Notebook). Each app's Settings offers the skin, the outline, its wave and colour, and the pull.
 - Game lettering and game art stay in the apps that are about the game.
 
 ## Consequences

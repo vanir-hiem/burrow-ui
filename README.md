@@ -12,7 +12,7 @@ Open [demo.html](demo.html) to see every part in every skin.
 Each app names the version it uses, so a change here never reaches an app until that app chooses to update:
 
 ```json
-"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v0.1.0" }
+"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v0.3.0" }
 ```
 
 An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js` and `LICENSE-feather.txt` from the
@@ -66,7 +66,8 @@ desktop shows instead.
 
 ## Movement
 The wave outline follows what you point at or tab to; the magnetic pull leans nearby parts toward the pointer. Both hold
-still when the computer asks for less motion, or with `BurrowUI.set({ calm: true })`. Put `data-bu-still` on anything that should
+still when the computer asks for less motion, or with `BurrowUI.set({ calm: true })`. `BurrowUI.set({ ripple: false })`
+keeps the outline but stops its wave, and `wave: false` takes the outline away. Put `data-bu-still` on anything that should
 never move, such as a page someone is writing on.
 
 ## Overruling it
