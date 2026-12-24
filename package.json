@@ -1,12 +1,13 @@
 {
   "name": "burrow-ui",
-  "version": "0.3.0",
-  "description": "The shared look of the Burrow apps: skins, buttons, tabs, cards, movement and icons. Plain CSS and JavaScript, no dependencies.",
+  "version": "1.0.0",
+  "description": "The shared look of the Burrow apps: skins, buttons, tabs, rows, movement and icons. Plain CSS and JavaScript, no dependencies.",
   "files": [
     "burrow-ui.css",
     "burrow-ui.js",
     "icons.js",
     "layout.js",
+    "check.js",
     "fonts/",
     "LICENSE-feather.txt"
   ],

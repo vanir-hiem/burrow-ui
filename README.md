@@ -1,6 +1,6 @@
 # burrow-ui
 
-The shared look of the Burrow apps: one set of skins, buttons, tabs, rows, movement and icons, so every app looks
+The shared look of the Burrow apps: one set of skins, type, buttons, tabs, rows, movement and icons, so every app looks
 like part of the same family and a fix to the look is made once.
 
 Plain CSS and JavaScript with **no dependencies and no build step**. It works from a file, in Electron, in a browser
@@ -12,11 +12,12 @@ Open [demo.html](demo.html) to see every part in every skin.
 Each app names the version it uses, so a change here never reaches an app until that app chooses to update:
 
 ```json
-"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v0.3.0" }
+"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v1.0.0" }
 ```
 
 An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js`, `LICENSE-feather.txt` and the
-`fonts` folder from the tagged version when it is built. The folder stays beside the css.
+`fonts` folder from the tagged version when it is built, plus `layout.js` or `check.js` if it uses them. The folder stays
+beside the css.
 
 ## Use
 
@@ -121,6 +122,68 @@ ignored. `set()` gives back the options as they are now.
 
 The line round what you tab to keeps the look's accent, so it can be seen whatever colour the thread has.
 
+## The checker
+`check.js` fails on what would bring the old look back. It has two halves.
+
+**The files**, in a Node test. Give it the app's own css, html and js, not the package's and not other people's:
+
+```js
+const check = require('burrow-ui/check.js');
+const texts = Object.fromEntries(['panel/panel.css', 'panel/panel.js', 'panel/index.html'].map((f) => [f, fs.readFileSync(f, 'utf8')]));
+assert.deepEqual(check.files(texts, fs.readFileSync(require.resolve('burrow-ui/burrow-ui.css'), 'utf8')), []);
+```
+
+It reports, with file and line: a `bu-` class or `--bu-` name the package does not have (an app does not make up its own,
+so give yours another prefix), a `border-radius` of 40px or more, written directly or through a custom property
+(`999px`, `99em`, `100vmax` and `100%` count, `50%` does not), and the words `Segoe UI`. A line that holds `bu-allow` is
+skipped. Comments are read like everything else.
+
+**The running page**, with every page of the app open in turn. `check.page` uses nothing from outside itself, so its text
+can be sent over the debugging port, past a strict Content-Security-Policy:
+
+```js
+const found = await evaluate(`(${check.page})()`); // [] when there is nothing
+```
+
+It looks at what a person can see, changes nothing, and reports, with the tag, classes and first words of each:
+
+- a box inside a box. A box has an edge on all four sides. Buttons, fields, pictures, menus, pop-ups and messages may
+  have one anywhere (a menu or tooltip of the app's own says so with its `role`), and so may a real object such as a
+  camera picture or a sheet of paper, marked `data-bu-object`
+- a pill: corners of 40px or more on something painted that is not a circle
+- more than one `bu-btn` outside an open pop-up or menu
+- words cut off without an ellipsis
+- a page, or a scrolling `main`, wider than its window
+- a broken picture
+- the game's font (RuneScape) at a size other than 16px or 32px
+
+It does not look into frames or shadow roots, so run it in each frame. [test/broken.html](test/broken.html) breaks each
+rule once.
+
+## Moving an app to 1.0
+Pin the new version, add the `files` test above, and work through what it lists.
+
+| Before | Now |
+| --- | --- |
+| `bu-card` | A section: `bu-sec` with an `h2`. A list of cards: `bu-rows`. A real object: the app's own class and `data-bu-object` |
+| `bu-row` on its own, as a small box | `bu-row` inside `bu-rows`: a mark, the words in a `div`, one thing at the end |
+| `bu-chip` that states something | `bu-state` with `data-s` |
+| `bu-chip` that filters or chooses one | `bu-tabs bu-in` of `bu-tab`, the chosen one with `aria-current` |
+| `bu-chip` that switches on and off | `bu-check`, or `bu-switch` |
+| `bu-ok`, `bu-warn`, `bu-bad` | `<i class="bu-state" data-s="ok">` (`warn`, `bad`). The words keep their own colour |
+| `bu-tabs` as a pill of buttons | The same classes, now words over a rule. Add `data-bu-nav` for the thread |
+| Own side bar | `bu-bar` with a `data-bu-nav="y"` list in it |
+| Own fold, side pane or toast | `bu-fold`, `bu-detail`, `BurrowUI.message()` |
+
+**Values that went:** `--bu-wave`, `--bu-lit`, `--bu-state`, `--bu-state-bg`, and the `-bg` background of `ok`, `warn` and
+`bad`. The thread's colour is `--bu-here`. The fonts come from `--bu-font` and `--bu-read`.
+
+**Options that went:** `wave`, `ripple` and `parts`. There is no outline round what you point at, so Settings keeps look,
+"The thread's colour", "No movement" and "Magnetic pull". Old saved values may still be passed in: they are ignored.
+`magnetic` is now off unless asked for.
+
+**Kept settings:** an existing install keeps its look and colour. A fresh one starts with look `burrow` and the pull off.
+
 ## Overruling it
 Every rule sits in the cascade layer `burrow`, so any plain rule in the app wins and nobody needs `!important`. That
 cuts both ways: a blanket rule like `*{padding:0}` or `button{border:0}` in the app also wins. Remove those when an app
@@ -138,7 +201,8 @@ npm test
 ```
 
 They check that words are readable (4.5:1 or better) in every skin, with Glass measured over a white desktop, that no rule
-can stop an app from overruling it, and how everything that moves behaves.
+can stop an app from overruling it, how everything that moves behaves, how panels are arranged and what the checker
+reports in files.
 
 ## How this was built
 I directed Claude Code (an AI coding agent), chose the look from a mock-up of all the apps side by side, and set the
