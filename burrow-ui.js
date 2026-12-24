@@ -28,6 +28,15 @@
   function set(o) { take(o); sync(); return { ...opt }; }
 
   const stop = (el, id) => { const going = el.getAnimations().filter((a) => a.id === id); going.forEach((a) => a.cancel()); return going.length; };
+  const CONTROLS = 'a[href],button,input,select,textarea,summary,[tabindex]';
+  const controls = (el) => [el, ...el.querySelectorAll(CONTROLS)].filter((e) => e.matches(CONTROLS) && e.tabIndex !== -1);
+  let moved = false; // the focus, by this script, since a key last went down
+  function focus(el) {
+    el?.focus({ preventScroll: true });
+    const took = !!el && document.activeElement === el; // not when it is off, hidden or on its way out
+    if (took) moved = true;
+    return took;
+  }
 
   // ---- the thread: one line in every nav, on the item you are at ----
   const at = new WeakMap(); // nav: where its thread is, and on which item
@@ -53,9 +62,10 @@
       // the spring goes 4% too far and comes back. At the end of a nav that would make a scroll bar flash
       const past = side ? y + size + (y - was.y) * .05 > nav.scrollHeight : x + size + (x - was.x) * .05 > nav.clientWidth + 16;
       const go = (from, to) => line.animate([from, to], { id: 'bu-glide', duration: 420, easing: past ? EASE : SPRING });
-      const [dx, dy = 0] = getComputedStyle(line).translate.split(' ').map((n) => parseFloat(n) || 0); // what is left of a glide that was still going
+      const shown = getComputedStyle(line), long = parseFloat(shown[length]) || was.size; // in the middle of a glide that was still going
+      const [dx, dy = 0] = shown.translate.split(' ').map((n) => parseFloat(n) || 0);
       go({ translate: `${was.x + dx - x}px ${was.y + dy - y}px` }, { translate: '0px 0px' });
-      if (was.size !== size) go({ [length]: was.size + 'px' }, { [length]: size + 'px' });
+      if (long !== size || was.size !== size) go({ [length]: long + 'px' }, { [length]: size + 'px' });
     }
     // the place itself is always right at once, and the glide is only what is added to it: so it keeps up with a fold that is still moving
     line.style.transform = `translate(${x}px,${y}px)`;
@@ -85,19 +95,26 @@
     const marked = [...main.querySelectorAll('.bu-row[aria-current=true],tr[aria-current=true]')], old = about.get(pane);
     [old, ...marked].forEach((r) => r?.removeAttribute('aria-current'));
     if (node) {
+      const has = document.activeElement, inside = pane.contains(has), place = inside ? controls(pane).indexOf(has) : -1, opens = !pane.hasAttribute('data-open');
       if (node.parentElement !== pane) pane.replaceChildren(node);
       about.set(pane, row); row?.setAttribute('aria-current', 'true');
       pane.offsetWidth; // a pane that is new has to be shut for a moment, or it would not glide open
-      return pane.setAttribute('data-open', '');
+      pane.setAttribute('data-open', '');
+      const covers = opens && getComputedStyle(pane).position === 'fixed'; // a narrow window: the row is under the pane now
+      if (covers || (inside && !pane.contains(document.activeElement))) {
+        const all = controls(pane);
+        if (!(covers ? all : [all.find((e) => e.id && e.id === has.id), all[place]]).some(focus)) { pane.tabIndex = -1; focus(pane); }
+      }
+      return;
     }
     about.delete(pane);
     pane.removeAttribute('data-open');
     const has = document.activeElement; // back to the row, unless the focus is somewhere else on purpose. A list that was redrawn has a new row
-    if (!has || has === document.body || pane.contains(has)) (old?.isConnected ? old : marked[0])?.focus({ preventScroll: true });
+    if (!has || has === document.body || pane.contains(has)) focus(old?.isConnected ? old : marked[0]);
   }
 
   // ---- one message at the bottom of the window ----
-  let msg, words, back, undo, timer;
+  let msg, words, back, undo, timer, early;
   function place() { // a screen reader only speaks what changes in a place it already knows, so the place is there before the message
     if (!msg) {
       const make = (tag, name) => Object.assign(document.createElement(tag), { className: name });
@@ -116,13 +133,24 @@
   }
   function hush() {
     clearTimeout(timer); undo = null; msg.removeAttribute('data-open');
-    if (msg.contains(document.activeElement)) { document.activeElement.blur(); back?.focus({ preventScroll: true }); }
+    giveBack();
+  }
+  function giveBack() {
+    if (msg.contains(document.activeElement)) { document.activeElement.blur(); focus(back); }
     back = null;
   }
-  function message(text, { undo: call, label = 'Undo' } = {}) {
+  function message(text, o) {
+    if (!document.body) { // too early: the last one is shown when the page is there
+      if (!early) document.addEventListener('DOMContentLoaded', () => { if (early) message(...early); }, { once: true });
+      early = [text, o];
+      return;
+    }
+    early = null;
+    const { undo: call, label = 'Undo' } = o || {};
     place(); msg.offsetWidth; // as with the pane
     const button = msg.children[1]; undo = call;
     msg.setAttribute('data-open', ''); words.textContent = text; // open first: words in a closed box are not spoken
+    if (!call) giveBack(); // before the button is gone, or the focus is lost with it
     button.textContent = label; button.hidden = !call;
     wait();
   }
@@ -130,7 +158,11 @@
   // ---- lists: a row folds away or unfolds, and what changes places glides there ----
   const FLAT = { height: 0, minHeight: 0, opacity: 0, paddingBlock: 0, marginBlock: 0, borderBlockWidth: 0, overflow: 'clip' };
   const full = (el) => ({ height: getComputedStyle(el).height, overflow: 'clip' });
+  function handOver(el) { // the focus of a row that goes: to the next row that has something to press, or else back to one before
+    for (const side of ['nextElementSibling', 'previousElementSibling']) for (let e = el[side]; e; e = e[side]) if (controls(e).some(focus)) return;
+  }
   async function leave(el) {
+    if (el?.contains(document.activeElement)) handOver(el);
     if (el?.isConnected && !still()) {
       const going = el.animate([full(el), FLAT], { id: 'bu-leave', duration: 340, easing: EASE, fill: 'forwards' });
       el.inert = true; // its buttons cannot be pressed a second time
@@ -181,10 +213,15 @@
     }
     changes.observe(document, { subtree: true, childList: true, attributeFilter: ['aria-current', 'aria-selected'] });
 
+    // an Enter that moved the focus is used up: still on its way or held down, it would press what has the focus now
+    ['keydown', 'keypress'].forEach((type) => addEventListener(type, (e) => {
+      if (type === 'keydown' && !e.repeat) moved = false;
+      else if (moved && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); }
+    }, true));
     addEventListener('keydown', (e) => { // on window, so an app that uses Esc for something on top can stop it on the way
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
       const seen = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length), pane = seen('.bu-detail[data-open]').pop();
-      if (!pane || seen('dialog[open],.bu-menu:not([hidden])').length) return;
+      if (!pane || seen('dialog[open],.bu-menu:not([hidden]),[popover]').length) return;
       e.preventDefault(); detail(pane.previousElementSibling, null);
     });
 

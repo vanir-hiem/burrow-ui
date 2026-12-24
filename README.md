@@ -105,16 +105,18 @@ ignored. `set()` gives back the options as they are now.
 | Call | What it does |
 | --- | --- |
 | `fold(head, open)` | Opens or closes the fold of this `bu-head`; without `open` it switches. With `data-bu-one` on the list the others close |
-| `detail(main, node, row)` | Shows `node` in the `bu-detail` right after `main`, and marks the row. Without a `bu-detail` there it makes one. `detail(main, null)` closes it, and so does Esc; focus that was in it goes back to the row |
+| `detail(main, node, row)` | Shows `node` in the `bu-detail` right after `main`, and marks the row. Without a `bu-detail` there it makes one. `detail(main, null)` closes it, and so does Esc; focus that was in it goes back to the row. Focus that is in it stays in it when the content changes. In a narrow window, where the pane covers the page, it takes the focus when it opens |
 | `message(text, { undo, label })` | Says something for 2.6 seconds. With `undo`, a function, it has a button and stays 6 seconds, and as long as the pointer or the focus is on it |
-| `leave(el)` | A row folds away and is removed. Gives a promise |
+| `leave(el)` | A row folds away and is removed. Focus that was in it goes to the next row, or to the one before. Gives a promise |
 | `enter(el)` | A row that was just put in unfolds. It also takes back a row that is still leaving |
 | `glide(box, change)` | `change()` puts the children of `box` in another order, and they glide there |
 | `thread(nav, jump)` | Measures a thread again by hand. Hardly ever needed. With `jump` it does not glide |
 
-- Esc leaves the pane alone while a `<dialog>` or a `bu-menu` is open. An app that uses it for something else on top calls
-  `preventDefault()` or `stopPropagation()`.
-- A message lies under an open pop-up. Close the pop-up first.
+- Keep the element that has `data-bu-nav` when you draw a page again, and only redraw what is in it. A new one starts with a
+  new thread, which cannot glide.
+- Close a pop-up before you show a message with Undo. The message lies under an open pop-up, where nobody can press it.
+- Esc leaves the pane alone while a `<dialog>`, a `[popover]` or a `bu-menu` is open. An app that uses it for something else
+  on top calls `preventDefault()` or `stopPropagation()`.
 - A table row cannot get lower than its words, so in a `bu-table` `leave` and `enter` only fade.
 
 The line round what you tab to keeps the look's accent, so it can be seen whatever colour the thread has.

@@ -187,7 +187,7 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-table [data-num]{text-align:right}
 /* a row you can open has tabindex="0"; the one that is open has aria-current="true" */
 :is(.bu-row,.bu-table tr)[tabindex]{cursor:pointer;outline-offset:-2px}
-:is(.bu-row,.bu-table tr)[tabindex]:hover{background:var(--bu-hover)}
+:is(.bu-row,.bu-table tr)[tabindex]:not([aria-current=true]):hover{background:var(--bu-hover)}
 :is(.bu-row,.bu-table tr)[aria-current=true]{background:var(--bu-sel);box-shadow:inset 2px 0 0 var(--bu-here)}
 
 /* a state is a mark and words. The shape differs as well as the colour, and the words keep their own colour */
@@ -307,6 +307,7 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
   .bu-body{transition:grid-template-rows .34s ease-in-out,visibility .34s}
   .bu-head[aria-expanded=true]+.bu-body>*{transition:overflow 0s .34s allow-discrete} /* clipped until it is all the way open */
   .bu-detail{transition:width .38s var(--bu-out),visibility .38s}
+  .bu-detail[data-open]{transition:width .38s var(--bu-out)} /* seen at once: what is hidden cannot take the focus */
   .bu-msg{transition:transform .45s var(--bu-spring),visibility .45s}
   .bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
   .bu-pull.bu-near{transition:transform .12s ease-out}

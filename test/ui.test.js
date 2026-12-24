@@ -139,6 +139,13 @@ test('a settings line has no inset and no rule of its own', () => {
   assert.doesNotMatch(block('.bu-opt'), /padding|border|margin/);
   assert.match(rd('demo.html'), /class="bu-opt"/);
 });
+test('the row that is open keeps its background while the pointer is on it', () => {
+  const hover = [...css.matchAll(/([^{}]*tr\)[^{}]*:hover)\{background:var\(--bu-hover\)\}/g)].map((m) => m[1]);
+  assert.equal(hover.length, 1); assert.match(hover[0], /:not\(\[aria-current=true\]\)/);
+});
+test('a pane that opens can be seen at once, or it could not take the focus: only one that shuts waits', () => {
+  assert.match(css, /\.bu-detail\{transition:width [^}]*,visibility /); assert.match(css, /\.bu-detail\[data-open\]\{transition:width [^},]*\([^)]*\)\}/);
+});
 test('the pane has its width from one value', () => {
   assert.match(block(':root'), /--bu-detail-w:330px/);
   assert.equal(css.split('330px').length, 2);

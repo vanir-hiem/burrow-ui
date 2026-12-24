@@ -8,7 +8,7 @@ function matches(el, sel) { // lists of plain selectors: no spaces, no >
     assert.equal(parts.join(''), one.trim(), 'the stand-in does not know ' + one);
     return parts.every((p) => {
       if (p[0] === '.') return el.className.split(' ').includes(p.slice(1));
-      if (p[0] === '[') { const [k, v] = p.slice(1, -1).split('='); return k in el.attrs && (v === undefined || el.attrs[k] === v); }
+      if (p[0] === '[') { const [k, v] = p.slice(1, -1).replace(/"/g, '').split('='); return k in el.attrs && (v === undefined || el.attrs[k] === v); }
       if (p === ':hover') return el.hover;
       return p.startsWith(':not') ? !matches(el, p.slice(5, -1)) : el.tag === p;
     });
@@ -20,6 +20,7 @@ class El {
   get className() { return this.attrs.class || ''; } set className(v) { this.attrs.class = v; }
   get classList() { return { toggle: (c, on) => { const all = new Set(this.className.split(' ').filter(Boolean)); all[on ? 'add' : 'delete'](c); this.className = [...all].join(' '); }, contains: (c) => this.className.split(' ').includes(c) }; }
   get dataset() { return { buNav: this.attrs['data-bu-nav'] }; }
+  get id() { return this.attrs.id || ''; }
   get hidden() { return 'hidden' in this.attrs; } set hidden(v) { this.toggleAttribute('hidden', v); }
   getAttribute(k) { return this.attrs[k] ?? null; } setAttribute(k, v) { this.attrs[k] = String(v); this.page.log.push([this, k]); } removeAttribute(k) { delete this.attrs[k]; } hasAttribute(k) { return k in this.attrs; }
   toggleAttribute(k, on) { if (on) this.setAttribute(k, ''); else this.removeAttribute(k); }
@@ -41,7 +42,7 @@ class El {
   getBoundingClientRect() { const i = this.parentElement ? this.parentElement.children.indexOf(this) : 0; return { left: 0, top: i * 40, width: this.offsetWidth, height: 40 }; }
   animate(frames, time) { const a = { frames, ...time, playState: 'running', cancel() { a.playState = 'idle'; } }; this.moves.push(a); return a; } getAnimations() { return this.moves.filter((a) => a.playState !== 'idle'); }
   addEventListener(type, fn) { (this.on[type] ||= []).push(fn); } fire(type, e = {}) { (this.on[type] || []).forEach((fn) => fn({ type, target: this, ...e })); if (type === 'click') this.onclick?.({ target: this }); }
-  focus() { const was = this.page.document.activeElement; if (was === this) return; this.page.document.activeElement = this; was.bubble('focusout'); this.bubble('focusin', { relatedTarget: was }); } blur() { if (this.page.document.activeElement === this) { this.page.document.activeElement = this.page.body; this.bubble('focusout'); } }
+  focus() { const was = this.page.document.activeElement; if (was === this || !this.isConnected || this.hasAttribute('disabled')) return; for (let e = this; e; e = e.parentElement) if (e.inert || e.hidden) return; this.page.document.activeElement = this; was.bubble('focusout'); this.bubble('focusin', { relatedTarget: was }); } blur() { if (this.page.document.activeElement === this) { this.page.document.activeElement = this.page.body; this.bubble('focusout'); } }
   bubble(type, e = {}) { for (let x = this; x; x = x.parentElement) (x.on[type] || []).forEach((fn) => fn({ type, target: this, ...e })); }
 }
 function open(o = {}) {
@@ -51,7 +52,7 @@ function open(o = {}) {
   const document = { documentElement: page.html, get body() { return page.body.parentElement ? page.body : null; }, activeElement: page.body, createElement: (tag) => el(tag), querySelectorAll: (s) => page.html.querySelectorAll(s), querySelector: (s) => page.html.querySelector(s), addEventListener: (type, fn) => page.listeners.push([type, fn]) };
   page.document = document; page.html.on = {};
   const add = page.html.addEventListener.bind(page.html); page.html.addEventListener = (type, fn) => { page.listeners.push([type, fn]); add(type, fn); };
-  const world = { document, innerWidth: 1000, devicePixelRatio: 1, getComputedStyle: (e) => ({ height: '40px', translate: 'none', ...e.computed }), matchMedia: () => ({ matches: page.reduced }),
+  const world = { document, innerWidth: 1000, devicePixelRatio: 1, getComputedStyle: (e) => ({ height: '40px', translate: 'none', ...e.style, ...e.computed }), matchMedia: () => ({ matches: page.reduced }),
     addEventListener: (type, fn) => page.listeners.push([type, fn]), requestAnimationFrame: (fn) => page.frames.push(fn),
     setTimeout: (fn, ms) => { page.timers.push({ fn, at: page.now + ms, id: page.timers.length + 1 }); return page.timers.length; }, clearTimeout: (id) => { if (page.timers[id - 1]) page.timers[id - 1].fn = null; },
     MutationObserver: class { constructor(fn) { page.looks++; page.changed = fn; } observe() {} takeRecords() {} },
@@ -131,6 +132,12 @@ test('the spring never goes past the end of its nav, where it would make a scrol
     p.UI.start(); p.frame(); choose(nav, 2); p.redrawn(); choose(nav, 0); p.redrawn();
     assert.deepEqual(line(nav).moves.map((m) => /1\.35/.test(m.easing)), [false, true], kind);
   }
+});
+test('its length goes on from what is on screen as well', () => {
+  const p = open(), nav = tabs(p); nav.children[2].box.w = 90; p.UI.start(); p.frame(); const grown = () => line(nav).moves.filter((m) => 'width' in m.frames[0]).at(-1).frames.map((f) => f.width).join(' to ');
+  choose(nav, 2); p.redrawn(); assert.equal(grown(), '50px to 90px');
+  line(nav).computed = { width: '62px' }; choose(nav, 1); p.redrawn(); assert.equal(grown(), '62px to 50px');
+  choose(nav, 2); p.redrawn(); line(nav).computed = { width: '50px' }; choose(nav, 1); p.redrawn(); assert.equal(grown(), '50px to 50px', 'back before it had moved: the glide to the other one may not go on');
 });
 test('aria-selected counts too, and in a side bar the thread stands behind the item', () => {
   const p = open(), nav = tabs(p); nav.setAttribute('data-bu-nav', 'y');
@@ -222,6 +229,22 @@ test('detail opens a pane beside the list and marks the row; another row takes i
   UI.detail(main, null);
   assert.ok(!pane().hasAttribute('data-open')); assert.equal(rows[1].getAttribute('aria-current'), null); assert.equal(main.parentElement.children.length, 2);
 });
+test('new content in an open pane keeps the focus in it: on the same control, one in the same place, or the pane', () => {
+  const { p, UI, main, rows, pane } = desk(), sheet = (...ids) => p.el('div', {}, ...ids.map((id) => p.el('button', id ? { id } : {}))), one = sheet('', 'print', ''), on = () => p.document.activeElement;
+  UI.detail(main, one, rows[0]); one.children[1].focus();
+  const two = sheet('print', '', ''); UI.detail(main, two, rows[1]); assert.equal(on(), two.children[0], 'the same id');
+  two.children[2].focus(); const three = sheet('', '', ''); UI.detail(main, three, rows[1]); assert.equal(on(), three.children[2], 'the same place');
+  const four = sheet(''); UI.detail(main, four, rows[1]); assert.equal(on(), pane()); assert.equal(pane().tabIndex, -1);
+  UI.detail(main, sheet('', ''), rows[1]); assert.equal(on(), pane(), 'and it stays there');
+  rows[0].focus(); UI.detail(main, sheet(''), rows[1]); assert.equal(on(), rows[0], 'focus outside the pane is left alone');
+});
+test('where the pane covers the window, the focus goes into it when it opens, and back to the row when it closes', () => {
+  const { p, UI, main, rows, node } = desk(), pane = p.el('aside', { class: 'bu-detail' }), n = node('Close'); main.after(pane); rows[0].focus();
+  UI.detail(main, n, rows[0]); assert.equal(p.document.activeElement, rows[0], 'beside the list it stays on the row'); UI.detail(main, null);
+  pane.computed = { position: 'fixed' }; UI.detail(main, n, rows[0]); assert.equal(p.document.activeElement, n.children[0]);
+  UI.detail(main, null); assert.equal(p.document.activeElement, rows[0]);
+  UI.detail(main, p.el('div', {}, 'only words'), rows[0]); assert.equal(p.document.activeElement, pane);
+});
 test('Esc closes the pane, and the focus that was in it goes back to the row', () => {
   const { p, UI, main, rows, pane, node } = desk(), n = node('one'); UI.detail(main, n, rows[0]);
   n.children[0].focus(); p.key('Escape'); assert.ok(!pane().hasAttribute('data-open')); assert.equal(p.document.activeElement, rows[0]);
@@ -231,7 +254,8 @@ test('Esc leaves the pane open when it is for something on top', () => {
   const { p, UI, main, rows, pane, node } = desk(); UI.detail(main, node('one'), rows[0]); const isOpen = () => pane().hasAttribute('data-open');
   p.key('Escape', { defaultPrevented: true }); assert.ok(isOpen()); p.key('Enter'); assert.ok(isOpen());
   const box = p.el('dialog', { open: '' }), menu = p.el('div', { class: 'bu-menu' }); p.body.append(box); p.key('Escape'); assert.ok(isOpen()); box.remove();
-  p.body.append(menu); p.key('Escape'); assert.ok(isOpen()); menu.hidden = true; p.key('Escape'); assert.ok(!isOpen());
+  p.body.append(menu); p.key('Escape'); assert.ok(isOpen()); menu.hidden = true;
+  const pop = p.el('div', { popover: '' }); p.body.append(pop); p.key('Escape'); assert.ok(isOpen()); pop.hidden = true; /* as the browser does with a shut one */ p.key('Escape'); assert.ok(!isOpen());
 });
 test('a list redrawn while the pane is open: the new row gets the focus back', () => {
   const { p, UI, main, rows, node } = desk(), n = node('one'); UI.detail(main, n, rows[0]); n.children[0].focus();
@@ -274,6 +298,19 @@ test('after a pressed undo the focus is back where it came from', () => {
   assert.equal(p.document.activeElement, from);
 });
 
+test('a plain message in the place of an undo that has the focus sends the focus back first', () => {
+  const p = open(), from = p.el('button', {}, 'Clear'); p.body.append(from); from.focus();
+  p.UI.message('Gone', { undo() {} }); const b = said(p).querySelector('button'); b.focus(); let hiddenFirst; from.on.focusin = [() => { hiddenFirst = b.hidden; }];
+  p.UI.message('Saved.'); assert.equal(p.document.activeElement, from); assert.equal(hiddenFirst, false); assert.ok(up(p));
+  p.UI.message('Gone', { undo() {} }); b.focus(); p.UI.message('Gone too', { undo() {} }); assert.equal(p.document.activeElement, b, 'another undo keeps it');
+});
+test('a message before there is a page is shown once there is one, and only the last', () => {
+  const p = open({ early: true }), ready = () => p.listeners.filter(([type]) => type === 'DOMContentLoaded').forEach(([, fn]) => fn());
+  p.UI.message('One'); p.UI.message('Two', { label: 'Back', undo() {} }); p.html.append(p.body); ready();
+  assert.ok(up(p)); assert.equal(said(p).textContent, 'TwoBack'); assert.equal(p.log.filter(([, k]) => k === 'data-open').length, 1);
+  const q = open({ early: true }); q.UI.message('Early'); q.html.append(q.body); q.UI.message('Later'); q.listeners.forEach(([type, fn]) => type === 'DOMContentLoaded' && fn()); assert.ok(said(q).textContent.startsWith('Later'));
+});
+
 // ---- lists ----
 const list = (p, n = 3) => { const box = p.el('div', { class: 'bu-rows' }, ...Array.from({ length: n }, (_, i) => p.el('div', { class: 'bu-row' }, 'row ' + i))); p.body.append(box); return box; };
 const settled = async (promise) => { let done = false; promise.then(() => { done = true; }); await new Promise((r) => setImmediate(r)); return done; };
@@ -288,6 +325,23 @@ test('leave folds the row away first, and nobody can press its buttons meanwhile
   const p = open(), box = list(p), row = box.children[1]; let done = false; p.UI.leave(row).then(() => { done = true; });
   assert.equal(row.inert, true); assert.equal(row.moves[0].frames[1].height, 0); await p.wait(300); assert.ok(!done && row.isConnected);
   await p.wait(40); assert.ok(done && !row.isConnected); assert.equal(row.inert, false); assert.deepEqual(row.getAnimations(), []);
+});
+test('a row that has the focus hands it to the next row before it goes, or to the one before', async () => {
+  for (const calm of [false, true]) {
+    const p = open(), row = (...kids) => p.el('div', { class: 'bu-row' }, ...kids), b = (attrs) => p.el('button', attrs), on = () => p.document.activeElement; p.UI.set({ calm });
+    const box = p.el('div', {}, row(b()), row(b(), b()), row(p.el('i')), row(b({ disabled: '' }), b()), row(b())); p.body.append(box); const [r0, r1, , r3, r4] = box.children;
+    r1.children[1].focus(); p.UI.leave(r1); assert.equal(on(), r3.children[1], 'past a row without controls and a control that is off');
+    p.UI.leave(r3); assert.equal(on(), r4.children[0]); p.UI.leave(r4); assert.equal(on(), r0.children[0], 'back over the rows that are leaving');
+    r0.children[0].focus(); const other = b(); p.body.append(other); other.focus(); p.UI.leave(r0); assert.equal(on(), other, 'focus elsewhere is left alone'); await p.wait(400);
+  }
+  const p = open(), box = list(p, 2); box.children.forEach((r) => r.setAttribute('tabindex', '0')); box.children[0].focus(); p.UI.leave(box.children[0]); assert.equal(p.document.activeElement, box.children[1], 'a row you can open is a control itself');
+});
+test('an Enter that moved the focus does not press what has it now, also when it is held down', () => {
+  const p = open(), box = list(p, 3); p.UI.start(); box.children.forEach((r) => r.setAttribute('tabindex', '0')); box.children[0].focus();
+  const send = (type, extra) => { const e = { type, key: 'Enter', ...extra, stopped: false, defaultPrevented: false, preventDefault() { e.defaultPrevented = true; }, stopPropagation() { e.stopped = true; } }; p.listeners.filter(([t]) => t === type).forEach(([, fn]) => fn(e)); return e.defaultPrevented && e.stopped; };
+  assert.equal(send('keydown'), false); assert.equal(send('keypress'), false, 'an Enter that moves nothing works'); assert.equal(send('keydown', { repeat: true }), false);
+  p.UI.leave(box.children[0]); assert.equal(send('keypress'), true); assert.equal(send('keydown', { repeat: true }), true); assert.equal(send('keydown', { repeat: true, key: 'Tab' }), false);
+  assert.equal(send('keydown'), false, 'let go and pressed again'); assert.equal(send('keypress'), false);
 });
 test('leave and enter do not mind a row that is already gone', async () => {
   const p = open(), box = list(p), row = box.children[0]; assert.ok(await settled(p.UI.leave(null))); p.UI.enter(null); p.UI.enter(p.el('div'));
