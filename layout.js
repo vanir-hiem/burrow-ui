@@ -59,7 +59,7 @@ function makeLayout({ W, H, USUAL, MIN }) {
     const n = copy(l); let good = true;
     for (const k in n) if (hits(n[k], old)) { const cut = [0, 1, 2, 3].map(s => { const r = [...n[k]]; r[s] = old[(s + 2) % 4]; return r; }).filter(r => big(k, r) && !hits(r, old)).sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0]; if (cut) n[k] = cut; else good = false; }
     n[id] = [...old]; if (good && ok(n)) return n;
-    let best = null, size = 0; const [mw, mh] = least(id), u = USUAL[id] || old, uw = u[2] - u[0], uh = u[3] - u[1];
+    let best = null, size = 0; const [mw, mh] = least(id), u = USUAL[id] || old, uw = Math.max(u[2] - u[0], mw), uh = Math.max(u[3] - u[1], mh);
     for (let x = 0; x <= W - mw; x++) for (let y = 0; y <= H - mh; y++) for (let w = mw; w <= Math.min(uw, W - x); w++) for (let h = mh; h <= Math.min(uh, H - y); h++) { const r = [x, y, x + w, y + h]; if (w * h > size && free(l, r)) { best = r; size = w * h; } }
     return best ? { ...copy(l), [id]: best } : null;
   }

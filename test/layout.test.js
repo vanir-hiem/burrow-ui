@@ -71,6 +71,12 @@ test('a panel that has no usual place can be shown, saved and read back', () => 
   assert.equal(L.show(U, 'a:new', [0, 0, 24, 18]), null); // nobody can give back that much, and nothing is free
 });
 
+test('a new panel with a too small old spot still gets its least size', () => {
+  const T = makeLayout({ W: 24, H: 52, USUAL: {}, MIN: {} });
+  const l = T.show({}, 'a:new', [0, 0, 2, 2]);
+  assert.ok(l && T.ok(l), JSON.stringify(l));
+});
+
 test('unpack with one unknown id keeps the rest', () => {
   const saved = [...L.pack(U), { id: 'a:gone', at: [0, 0, 6, 6] }];
   assert.deepEqual(L.unpack(saved, Object.keys(U)), { lay: U, was: {} });

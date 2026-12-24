@@ -164,6 +164,6 @@ A layout is `{ id: [left, top, right, bottom] }`. `USUAL` holds the usual places
 - `move` gives `null` when the panel cannot go there.
 - `show` puts a panel back at `old` (its usual place when left out, so an id with no usual place needs `old`), and
   neighbours give that space back. If they cannot, it uses the biggest free spot, no larger than the usual size (or
-  `old`'s). When there is no room it gives `null`: say "No room. Make another panel smaller first."
+  `old`'s, but never under the least size). When there is no room it gives `null`: say "No room. Make another panel smaller first."
 - `pack(l, was)` makes the list to save, hidden panels included, and `unpack(list, known)` reads it back as
   `{ lay, was }`, or `null` when it does not fit. Pass in `known` every id the page has now, when panels come and go.
