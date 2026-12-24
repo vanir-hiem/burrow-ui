@@ -1,6 +1,6 @@
 # burrow-ui
 
-The shared look of the Burrow apps: one set of skins, buttons, tabs, cards, movement and icons, so every app looks
+The shared look of the Burrow apps: one set of skins, buttons, tabs, rows, movement and icons, so every app looks
 like part of the same family and a fix to the look is made once.
 
 Plain CSS and JavaScript with **no dependencies and no build step**. It works from a file, in Electron, in a browser
@@ -25,19 +25,19 @@ An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js`, 
 <link rel="stylesheet" href="node_modules/burrow-ui/burrow-ui.css">
 <link rel="stylesheet" href="app.css">
 
-<button class="bu-btn">Save</button> <button class="bu-btn2">Cancel</button>
+<button class="bu-btn">Save</button> <button class="bu-btn3">Cancel</button>
 
 <script src="node_modules/burrow-ui/burrow-ui.js"></script>
 <script src="node_modules/burrow-ui/icons.js"></script>
 <script>
   BurrowUI.setSkin('midnight');                      // an unknown name gives Classic
-  BurrowUI.start({ wave: true, magnetic: true });    // movement; later: BurrowUI.set({ wave: false })
+  BurrowUI.start({ magnetic: true });                // movement; later: BurrowUI.set({ magnetic: false })
   button.innerHTML = BurrowUI.icon('bell') + 'Alerts';
 </script>
 ```
 
-An app that keeps its own class names tells the movement what to use:
-`BurrowUI.start({ parts: '.card,button', pull: '.card', card: '.card' })`.
+An app that keeps its own class names says what leans toward the pointer, and which of those are cards:
+`BurrowUI.start({ pull: '.card,.key', card: '.card' })`.
 
 The CSS works on its own. An app that wants no movement leaves out `BurrowUI.start()`.
 
@@ -50,25 +50,45 @@ Glass brings its own backdrop. If the app's window really is see-through, add `d
 desktop shows instead.
 
 ## Parts
+Four shapes, four jobs: a button does something, plain words go somewhere, a tick box or switch chooses, and a mark with
+words states a fact. Content is never boxed: a section is space and a rule, a list is rows. Only what floats, a field or a
+button has an edge on every side.
 
-| Class | What it is |
-| --- | --- |
-| `bu-btn`, `bu-btn2` | Main button, quiet button |
-| `bu-tabs` around `bu-tab` | Tabs. Mark the chosen one with `aria-selected`, `aria-pressed` or `aria-current` |
-| `bu-card`, `bu-row` | Card, and a row inside it |
-| `bu-bar` | Side bar or top bar. Parts inside it take the bar's own colours |
-| `bu-title`, `bu-quiet` | Headings, quieter words |
-| `bu-field`, `bu-switch` | Text box, list or text area; an on/off switch (`<input type="checkbox" role="switch">`) |
-| `bu-chip`, `bu-meter` | Small label, progress bar (`<div class="bu-meter"><i style="width:60%"></i></div>`) |
-| `bu-menu`, `bu-pop`, `bu-msg` | Menu, pop-up (`<dialog>`), message |
-| `bu-ok`, `bu-warn`, `bu-bad` | Good, warning, trouble. Add to a chip, row or message |
-| `bu-page` | Put on a page when it is shown: it rises in |
+| Class | What it is | What it answers to |
+| --- | --- | --- |
+| `bu-btn`, `bu-btn2`, `bu-btn3` | Filled button (one on a page at a time), edged button, words only. `bu-big` is taller, `bu-sq` is square, for an icon | `aria-pressed="true"` on the last two, `disabled` |
+| `bu-tabs` around `bu-tab` | Words over a rule. With `bu-in` added it has no rule and sits in a line of words. A count goes in a `<b>` | The current one has `aria-current` or `aria-selected="true"` |
+| `bu-thread` | The line that marks where you are. The script adds it to anything with `data-bu-nav`; without one the current tab draws a still line in the same place | Its place is set with inline `transform` and `width`, or `height` in a `data-bu-nav="y"` list |
+| `bu-bar` | An app's side bar or top bar. With a `data-bu-nav="y"` list in it, it is a side bar and hands its own colours to the parts inside | In that list `bu-tab` and `bu-fold` are centred words, and `bu-end` goes to the bottom |
+| `bu-pagebar` | A page's own bar: title and tabs left, `bu-end` right | |
+| `bu-say` | The sentence a page opens with. Its links are underlined | |
+| `bu-sec` | A section. Its `h2` can hold a `small` and a `bu-end` | |
+| `bu-figs` | A line of figures: `<div><b>412</b><small>books</small></div>` | |
+| `bu-rows` around `bu-row` | A list. A row holds a mark, picture or tick box if it has one, then a `div` or `span` with the words (`b`, `small`), then one thing at the end, such as `bu-acts` with its buttons. In a list under 620px wide the buttons drop under the words. A list fills its column, so do not put one in a box that shrinks to fit | `tabindex="0"`: it can be opened. `aria-current="true"`: it is open |
+| `bu-table` | A table with rules. `data-num` on a cell puts figures to the right | The same two, on a `tr` |
+| `bu-state` | A mark and words. Without words it is only the mark, so say the state in the words beside it | `data-s`: `ok` round, `warn` triangle, `bad` diamond, `off` ring, `run` breathing |
+| `bu-check` | A `<label>` around a tick box or radio button and a `span` | `:checked`, `disabled` |
+| `bu-switch` | `<input type="checkbox" role="switch">` | `:checked`, `disabled` |
+| `bu-field` | Text box, list or text area | `disabled` |
+| `bu-meter` | Progress: `<div class="bu-meter"><i style="width:60%"></i></div>` | |
+| `bu-swatches` | Buttons that each show a colour, given as their own `background`. One without shows the look's own thread colour | `aria-pressed="true"` |
+| `bu-fold` around `bu-head` and `bu-body` | Opens in one glide. `bu-head` is a button and may hold a `small`; `bu-body` comes right after it and holds one element. Padding goes on what is inside that element | `aria-expanded` on `bu-head`, nothing else. `data-bu-one` on the list: one open at a time |
+| `bu-detail` | The pane beside a list: the last thing in a flex row, or in an `auto` grid column. Holds one element. Under 760px it lies over the page | `data-open` |
+| `bu-menu` | A menu of buttons or links. Inside `bu-acts` or `bu-end` it opens under them, on the right | `hidden` |
+| `bu-pop` | A pop-up: `<dialog>` | `showModal()` |
+| `bu-msg` | A message at the bottom of the window: `role="status"`, words, and a button if it can be undone | `data-open` |
+| `bu-page` | A page, or what is new in a pane: it rises in when it is shown | |
+| `bu-title`, `bu-quiet` | A heading, sized by the bar, pane or pop-up it is in; quieter words | |
+
+`hidden` hides any part. A state colours the mark, never the words.
 
 ## Movement
-The wave outline follows what you point at or tab to; the magnetic pull leans nearby parts toward the pointer. Both hold
-still when the computer asks for less motion, or with `BurrowUI.set({ calm: true })`. `BurrowUI.set({ ripple: false })`
-keeps the outline but stops its wave, and `wave: false` takes the outline away. Put `data-bu-still` on anything that should
-never move, such as a page someone is writing on.
+Everything that moves shows what just changed. All of it stops when the computer asks for less motion, or with `bu-calm` on
+`<html>`, which is what `BurrowUI.set({ calm: true })` does. The magnetic pull leans nearby parts toward the pointer. Put
+`data-bu-still` on anything that should never move, such as a page someone is writing on.
+
+The owner's own thread colour goes in `--bu-here-set` on `<html>`. The line round what you tab to keeps the look's accent,
+so it can be seen whatever colour the thread has.
 
 ## Overruling it
 Every rule sits in the cascade layer `burrow`, so any plain rule in the app wins and nobody needs `!important`. That

@@ -30,16 +30,17 @@ for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) te
   const page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(c, [0, 0, 0])) : [over(v('page'), [255, 255, 255])];
   const check = (what, ink, bg, least = 4.5) => { const r = ratio(over(ink, bg), bg); if (r < least) bad.push(`${what} ${r.toFixed(2)}`); };
   for (const p of page) {
-    for (const where of ['page', 'side', 'float', 'card']) {
-      const bg = where === 'page' ? p : over(v(where), p), own = (name) => v((where === 'side' ? 'side-' : '') + name);
+    for (const where of ['page', 'side', 'float', 'card', 'side-float']) {
+      const bg = where === 'page' ? p : over(v(where), p), own = (name) => v((where.startsWith('side') ? 'side-' : '') + name);
       for (const word of ['ink', 'muted', 'faint']) {
         check(`${word} on ${where}`, own(word), bg);
         for (const on of ['well', 'hover', ...(word === 'faint' ? [] : ['sel'])]) check(`${word} on ${on} on ${where}`, own(word), over(own(on), bg));
       }
       check('main button on ' + where, own('on'), over(own('main'), bg));
-      for (const mark of ['here', 'ok', 'warn', 'bad', 'faint']) check(`${mark} mark on ${where}`, own(mark), bg, 3);
+      const [accent, ink] = [own('accent'), own('ink')].map((c) => over(c, bg)); // the color-mix of .bu-tab>b
+      check('a count in a tab on ' + where, `rgba(${accent.map((c, i) => c * .8 + ink[i] * .2)},1)`, bg);
+      for (const mark of ['here', 'ok', 'warn', 'bad', 'faint', 'accent']) for (const on of [bg, over(own('hover'), bg), over(own('sel'), bg)]) check(`${mark} mark on ${where}`, own(mark), on, 3);
     }
-    for (const s of ['ok', 'warn', 'bad']) check(s, v(s), over(v(s + '-bg'), p));
   }
   assert.deepEqual([...new Set(bad)], []);
 });
@@ -62,7 +63,7 @@ test("the owner's thread colour wins in every look, in the side bar too", () => 
   assert.equal(values('notebook', 'light')('side-here'), '#ffd257');
 });
 test('the side bar hands every colour of its own to the parts inside it', () => {
-  const bar = pairs(block('.bu-bar'));
+  const bar = pairs(block('.bu-bar:has([data-bu-nav=y])'));
   for (const name of Object.keys(pairs(block(':root')))) if (name.startsWith('--bu-side-')) assert.equal(bar[name.replace('side-', '')], `var(${name})`, name);
 });
 test('no look rounds anything into a pill', () => {
@@ -82,8 +83,40 @@ test('an app can always overrule Burrow UI: every rule is in one layer, no !impo
   assert.equal(depth, 0);
 });
 test('parts name no colour of their own, so a skin can change all of them', () => {
-  const parts = css.slice(css.indexOf('.bu-bar{'), css.indexOf('#bu-ring'));
+  const parts = css.slice(css.indexOf('body{'));
   assert.equal(parts.match(/#[0-9a-f]{3,8}\b/gi), null);
+});
+// ---- parts ----
+const PARTS = `bu-btn bu-btn2 bu-btn3 bu-big bu-sq bu-tabs bu-tab bu-in bu-thread bu-bar bu-pagebar bu-end bu-say bu-sec bu-figs
+  bu-rows bu-row bu-acts bu-table bu-state bu-check bu-switch bu-field bu-meter bu-swatches bu-fold bu-head bu-body bu-detail
+  bu-menu bu-pop bu-msg bu-page bu-title bu-quiet`.split(/\s+/);
+test('the parts in the css are the parts in the list: none missing, none left over', () => {
+  const inCss = new Set([...css.matchAll(/[.#](bu-[\w-]+)/g)].map((m) => m[1]));
+  assert.deepEqual([...inCss].sort(), [...PARTS, 'bu-calm', 'bu-near', 'bu-pull'].sort());
+  for (const s of ['ok', 'warn', 'bad', 'off', 'run']) assert.ok(css.includes(`.bu-state[data-s=${s}]`), s);
+  assert.doesNotMatch(css + rd('README.md'), /--bu-(ok|warn|bad)-bg/);
+});
+test('nothing is a pill: corners stay under 40px, and only a circle uses a percentage', () => {
+  const sizes = [...css.matchAll(/border-radius:([^;}]+)/g)].map((m) => m[1]);
+  assert.ok(sizes.length > 5);
+  for (const s of sizes) assert.ok(/^(var\(--bu-r[\w-]*\)|50%)$/.test(s) || parseFloat(s) < 40, s);
+  assert.ok(!css.includes('999px'));
+});
+test('tick boxes and switches have an edge you can see', () => {
+  for (const sel of ['.bu-check>input', '.bu-switch']) assert.match(block(sel), /border:1\.5px solid var\(--bu-faint\)/, sel);
+});
+test('everything that moves sits in one block, off for calm and for reduced motion', () => {
+  const start = css.indexOf('@media (prefers-reduced-motion:no-preference){:root:not(.bu-calm){');
+  let end = start, depth = 0;
+  do { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; } while (end < css.length && (depth || !css.slice(start, end).includes('{')));
+  assert.ok(start > 0);
+  assert.doesNotMatch(css.slice(0, start) + css.slice(end), /transition|animation|:active/);
+});
+test('hidden hides every part', () => assert.match(css, /:root \[class\]\[hidden\]\{display:none\}/));
+test('the demo page and the README show every part', () => {
+  const demo = new Set([...rd('demo.html').matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' '))), readme = rd('README.md');
+  assert.deepEqual(PARTS.filter((c) => c !== 'bu-thread' && !demo.has(c)), []); // the thread is added by the script
+  assert.deepEqual(PARTS.filter((c) => !readme.includes('`' + c + '`')), []);
 });
 test('the demo page only uses classes that exist', () => {
   for (const [, list] of rd('demo.html').matchAll(/class="([^"]+)"/g)) for (const c of list.split(' ')) if (c.startsWith('bu-')) assert.ok(css.includes('.' + c), c);
