@@ -66,22 +66,25 @@ function page() {
   const shows = (colour) => colour !== 'transparent' && !/^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
   const border = (s, side) => parseFloat(s[`border${side}Width`]) > 0 && !/none|hidden/.test(s[`border${side}Style`]) && shows(s[`border${side}Color`]);
-  // an edge all the way round: a border, an outline that is not the focus ring, or a shadow that is a thin line
+  // an edge all the way round: a border, or an outline or a thin line of shadow that is not there to show the focus
   const edged = (e, s) => SIDES.every((side) => border(s, side))
-    || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && shows(s.outlineColor) && !e.matches(':focus'))
-    || (s.boxShadow !== 'none' && s.boxShadow.split(/,(?![^(]*\))/).some((layer) => {
+    || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && shows(s.outlineColor) && !e.matches(':focus-within'))
+    || (s.boxShadow !== 'none' && !e.matches(':focus-visible') && s.boxShadow.split(/,(?![^(]*\))/).some((layer) => {
       const colour = layer.match(/[a-z-]+\([^)]*\)/)?.[0] || '';
       const [x, y, blur, spread = 0] = (layer.replace(colour, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
       return shows(colour) && spread > Math.abs(x) && spread > Math.abs(y) && spread <= 4 && blur <= 2;
     }));
   const box = (e) => { const r = e.getBoundingClientRect(); return r.width >= 8 && r.height >= 8 && edged(e, getComputedStyle(e)); };
 
-  // what may have an edge wherever it is: buttons, fields, pictures, what floats, and real objects
+  // the window's own frame is not a box
+  const frame = (e) => { const r = e.getBoundingClientRect(); return r.width >= root.clientWidth - 4 && r.height >= root.clientHeight - 4; };
+
+  // what may have an edge: buttons, fields (tick boxes, switches), pictures, what floats, and real objects with what is in them
   const MAY = `button,summary,.bu-btn,.bu-btn2,.bu-btn3,[role=button],
     input,select,textarea,.bu-field,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=searchbox],[role=combobox],[role=checkbox],[role=radio],[role=switch],[role=slider],
     img,picture,video,canvas,svg,iframe,
     .bu-menu,.bu-pop,.bu-msg,dialog,[popover],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],
-    [data-bu-object]`;
+    [data-bu-object],[data-bu-object] *`;
   const POPUP = '.bu-menu,.bu-pop,.bu-msg,dialog,[popover],[role=dialog],[role=alertdialog],[role=menu]';
   const filled = [];
   for (const e of all) {
@@ -92,12 +95,10 @@ function page() {
     if (!seen(e)) continue;
     const s = getComputedStyle(e), r = e.getBoundingClientRect();
 
-    if (!e.matches(MAY) && box(e)) {
-      // the window's own frame is not a box that things are in
-      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
-        const q = a.getBoundingClientRect();
-        if ((q.width < root.clientWidth - 4 || q.height < root.clientHeight - 4) && box(a)) { say('box in a box', e); break; }
-      }
+    if (!e.matches(MAY) && !frame(e) && box(e)) {
+      let a = e.parentElement;
+      while (a && a !== document.body && (frame(a) || !box(a))) a = a.parentElement;
+      say(a && a !== document.body ? 'box in a box' : 'box', e);
     }
 
     const corners = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((c) => c.split(' '));

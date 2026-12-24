@@ -147,9 +147,11 @@ const found = await evaluate(`(${check.page})()`); // [] when there is nothing
 
 It looks at what a person can see, changes nothing, and reports, with the tag, classes and first words of each:
 
-- a box inside a box. A box has an edge on all four sides. Buttons, fields, pictures, menus, pop-ups and messages may
-  have one anywhere (a menu or tooltip of the app's own says so with its `role`), and so may a real object such as a
-  camera picture or a sheet of paper, marked `data-bu-object`
+- a box: an edge on all four sides, and "box in a box" when it sits in another. Buttons (also a link or label with a
+  `bu-btn` class), fields, tick boxes, switches, pictures, menus, pop-ups and messages may have one (a menu or tooltip of
+  the app's own says so with its `role`), and so may a real object such as a camera picture or a sheet of paper, marked
+  `data-bu-object`, with everything in it. A field the app builds from several parts carries `bu-field` on its edge. A
+  focus outline is not an edge, and neither is the edge of the window
 - a pill: corners of 40px or more on something painted that is not a circle
 - more than one `bu-btn` outside an open pop-up or menu
 - words cut off without an ellipsis

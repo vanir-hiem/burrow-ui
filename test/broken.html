@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<!-- Breaks each rule of check.page() once, beside near misses that break none. check.page() should give exactly seven lines here. -->
+<!-- Breaks each rule of check.page() once, beside near misses that break none. check.page() should give exactly eight lines here
+     (the box rule twice: a box on its own, and a box in a box). -->
 <html lang="en"><head><meta charset="utf-8"><title>Broken on purpose</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
 <style>
 body{margin:0;padding:20px;font:15px/1.45 sans-serif}
-.card,.inner,.object,.ring{border:1px solid #888;padding:8px;margin:8px;width:300px}
-.ring{border:0;box-shadow:inset 0 0 0 1px #888}
+.card,.inner,.object{border:1px solid #888;padding:8px;margin:8px;width:300px}
+.lone{box-shadow:inset 0 0 0 1px #888;margin:8px;padding:8px;width:300px}
+.focus:focus{outline:2px solid #888}
 .glow{box-shadow:0 0 12px 2px #888;margin:8px;width:300px}
 .two{border-bottom:1px solid #888;border-left:2px solid #888;margin:8px;width:300px}
 .clear{border:1px solid transparent;margin:8px;width:300px}
@@ -22,17 +24,20 @@ body{margin:0;padding:20px;font:15px/1.45 sans-serif}
 .wide{width:3000px;height:4px}
 .game{font-family:"RuneScape UF",monospace}
 </style></head><body>
-<div class="card">A card<div class="inner">with a card in it</div>
+<div class="lone">A card on its own</div>
+<div class="focus" tabindex="0">A focus line is not an edge</div><label class="bu-btn2 card">A label as a button</label>
+<div class="object" data-bu-object>An index card<div class="inner">with a line round part of it</div></div><div role="tooltip" class="inner">What floats</div>
+<div>
   <button class="bu-btn">Save</button> <button class="bu-btn">A second filled button</button>
-  <input aria-label="A field"><div class="object" data-bu-object>An index card</div><div role="tooltip" class="inner">What floats</div></div>
-<div class="card">Near misses<div class="glow">a glow</div><div class="two">two sides</div><div class="clear">a clear edge</div></div>
+  <input aria-label="A field"></div>
+<div>Near misses<div class="glow">a glow</div><div class="two">two sides</div><div class="clear">a clear edge</div></div>
 <div class="pill"></div><div class="dot"></div><div class="oval"></div><div class="unpainted"></div>
 <div class="cut">These words are cut off here</div><div class="dots">These words end in three dots</div>
 <div class="wide"></div>
 <img src="not-there.png" alt="">
 <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'/%3E" alt="">
 <p class="game" style="font-size:20px">The game at twenty</p><p class="game" style="font-size:16px">and at sixteen</p>
-<dialog open><button class="bu-btn">In a pop-up</button></dialog>
+<dialog open><button class="bu-btn">In a pop-up</button><div class="inner">A card in a pop-up</div></dialog>
 <div class="none"><div class="pill">not shown</div></div><div class="unseen"><div class="pill">not shown</div></div><div class="faded"><div class="pill">not shown</div></div>
 <div inert><div class="pill">not shown</div><button class="bu-btn">not shown</button></div>
 <div class="flat"><div class="pill">in a closed fold</div></div>
