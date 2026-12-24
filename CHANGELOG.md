@@ -22,6 +22,7 @@ Removed:
 Changed:
 - `bu-tabs` are words over a rule, `bu-row` is a line in a list, every corner is 6px.
 - The magnetic pull is off unless asked for. A thread colour of `#3ef0ff` or black means the look's own.
+- A chosen thread colour that would be hard to see in a look (under 3:1) is shown deeper or lighter there.
 
 ## 0.3.0 (2026-12-23)
 - `ripple: false` keeps the outline but stops its wave, so an app can offer the two separately. `wave: false` still takes the outline away.

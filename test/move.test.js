@@ -52,7 +52,7 @@ function open(o = {}) {
   const document = { documentElement: page.html, get body() { return page.body.parentElement ? page.body : null; }, activeElement: page.body, createElement: (tag) => el(tag), querySelectorAll: (s) => page.html.querySelectorAll(s), querySelector: (s) => page.html.querySelector(s), addEventListener: (type, fn) => page.listeners.push([type, fn]) };
   page.document = document; page.html.on = {};
   const add = page.html.addEventListener.bind(page.html); page.html.addEventListener = (type, fn) => { page.listeners.push([type, fn]); add(type, fn); };
-  const world = { document, innerWidth: 1000, devicePixelRatio: 1, getComputedStyle: (e) => ({ height: '40px', translate: 'none', ...e.style, ...e.computed }), matchMedia: () => ({ matches: page.reduced }),
+  const world = { document, innerWidth: 1000, devicePixelRatio: 1, getComputedStyle: (e) => ({ height: '40px', translate: 'none', getPropertyValue: () => '', ...e.style, ...e.computed }), matchMedia: () => ({ matches: page.reduced }),
     addEventListener: (type, fn) => page.listeners.push([type, fn]), requestAnimationFrame: (fn) => page.frames.push(fn),
     setTimeout: (fn, ms) => { page.timers.push({ fn, at: page.now + ms, id: page.timers.length + 1 }); return page.timers.length; }, clearTimeout: (id) => { if (page.timers[id - 1]) page.timers[id - 1].fn = null; },
     MutationObserver: class { constructor(fn) { page.looks++; page.changed = fn; } observe() {} takeRecords() {} },
