@@ -58,7 +58,7 @@ button has an edge on every side.
 | --- | --- | --- |
 | `bu-btn`, `bu-btn2`, `bu-btn3` | Filled button (one on a page at a time), edged button, words only. `bu-big` is taller, `bu-sq` is square, for an icon | `aria-pressed="true"` on the last two, `disabled` |
 | `bu-tabs` around `bu-tab` | Words over a rule. With `bu-in` added it has no rule and sits in a line of words. A count goes in a `<b>` | The current one has `aria-current` or `aria-selected="true"` |
-| `bu-thread` | The line that marks where you are. The script adds it to anything with `data-bu-nav`; without one the current tab draws a still line in the same place | Its place is set with inline `transform` and `width`, or `height` in a `data-bu-nav="y"` list |
+| `bu-thread` | The line that marks where you are. The script adds it to anything with `data-bu-nav`; without one the current tab draws a still line in the same place | Inline `transform` and `width`, or `transform` and `height` in a `data-bu-nav="y"` list. See [Placing the thread](#placing-the-thread) |
 | `bu-bar` | An app's side bar or top bar. With a `data-bu-nav="y"` list in it, it is a side bar and hands its own colours to the parts inside | In that list `bu-tab` and `bu-fold` are centred words, and `bu-end` goes to the bottom |
 | `bu-pagebar` | A page's own bar: title and tabs left, `bu-end` right | |
 | `bu-say` | The sentence a page opens with. Its links are underlined | |
@@ -67,13 +67,14 @@ button has an edge on every side.
 | `bu-rows` around `bu-row` | A list. A row holds a mark, picture or tick box if it has one, then a `div` or `span` with the words (`b`, `small`), then one thing at the end, such as `bu-acts` with its buttons. In a list under 620px wide the buttons drop under the words. A list fills its column, so do not put one in a box that shrinks to fit | `tabindex="0"`: it can be opened. `aria-current="true"`: it is open |
 | `bu-table` | A table with rules. `data-num` on a cell puts figures to the right | The same two, on a `tr` |
 | `bu-state` | A mark and words. Without words it is only the mark, so say the state in the words beside it | `data-s`: `ok` round, `warn` triangle, `bad` diamond, `off` ring, `run` breathing |
+| `bu-opt` | One line of settings: a `<label>` or `<div>` with a `span` of words on the left, with a `small` if it needs one, and one control on the right. It has no inset and no rule, so it fits in a fold; the space between lines is the app's | |
 | `bu-check` | A `<label>` around a tick box or radio button and a `span` | `:checked`, `disabled` |
 | `bu-switch` | `<input type="checkbox" role="switch">` | `:checked`, `disabled` |
 | `bu-field` | Text box, list or text area | `disabled` |
 | `bu-meter` | Progress: `<div class="bu-meter"><i style="width:60%"></i></div>` | |
 | `bu-swatches` | Buttons that each show a colour, given as their own `background`. One without shows the look's own thread colour | `aria-pressed="true"` |
 | `bu-fold` around `bu-head` and `bu-body` | Opens in one glide. `bu-head` is a button and may hold a `small`; `bu-body` comes right after it and holds one element. Padding goes on what is inside that element | `aria-expanded` on `bu-head`, nothing else. `data-bu-one` on the list: one open at a time |
-| `bu-detail` | The pane beside a list: the last thing in a flex row, or in an `auto` grid column. Holds one element. Under 760px it lies over the page | `data-open` |
+| `bu-detail` | The pane beside a list: the last thing in a flex row, or in an `auto` grid column. Holds one element. It is `--bu-detail-w` wide (330px), which a page can set for itself. Under 760px it lies over the page | `data-open` |
 | `bu-menu` | A menu of buttons or links. Inside `bu-acts` or `bu-end` it opens under them, on the right | `hidden` |
 | `bu-pop` | A pop-up: `<dialog>` | `showModal()` |
 | `bu-msg` | A message at the bottom of the window: `role="status"`, words, and a button if it can be undone | `data-open` |
@@ -81,6 +82,15 @@ button has an edge on every side.
 | `bu-title`, `bu-quiet` | A heading, sized by the bar, pane or pop-up it is in; quieter words | |
 
 `hidden` hides any part. A state colours the mark, never the words.
+
+### Placing the thread
+For a script that places `bu-thread` itself:
+
+- It is a direct child of the element with `data-bu-nav`, and its `transform` counts from that element's top left corner.
+- Over a rule: x is the current tab's left, y is its bottom minus 1, and `width` is the tab's width.
+- In a `data-bu-nav="y"` list: y is the current tab's top plus the list's `scrollTop`, and `height` is the tab's height.
+- A tab in a closed fold still measures its full height. Look at `aria-expanded` on the fold's `bu-head`, and mark the head
+  instead when it is not `"true"`.
 
 ## Movement
 Everything that moves shows what just changed. All of it stops when the computer asks for less motion, or with `bu-calm` on

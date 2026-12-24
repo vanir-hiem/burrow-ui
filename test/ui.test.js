@@ -21,6 +21,7 @@ function values(skin, os, set = {}) {
 }
 const rgba = (c) => { const m = /^rgba\((.+)\)$/.exec(c); return m ? m[1].split(',').map(Number) : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(1); };
 const over = (top, under) => { const [r, g, b, a] = rgba(top); return [r, g, b].map((v, i) => v * a + under[i] * (1 - a)); };
+const countMix = /\.bu-tab>b\{[^}]*var\(--bu-accent\) (\d+)%/.exec(css)[1] / 100; // the rest of a count's colour is ink
 const lum = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 
@@ -39,10 +40,12 @@ for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) te
       }
       check('main button on ' + where, own('on'), over(own('main'), bg));
       check('button edge on ' + where, own('edge'), bg, 2);
-      const [accent, ink] = [own('accent'), own('ink')].map((c) => over(c, bg)); // the color-mix of .bu-tab>b
-      check('a count in a tab on ' + where, `rgba(${accent.map((c, i) => c * .8 + ink[i] * .2)},1)`, bg);
-      check('breathing mark at its faintest on ' + where, `rgba(${rgba(own('accent')).slice(0, 3)},${v('breath')})`, bg, 3);
-      for (const mark of ['here', 'ok', 'warn', 'bad', 'faint', 'accent']) for (const on of [bg, over(own('hover'), bg), over(own('sel'), bg)]) check(`${mark} mark on ${where}`, own(mark), on, 3);
+      const accent = rgba(own('accent')).slice(0, 3), ink = rgba(own('ink'));
+      for (const [state, on] of [['', bg], ['hovered ', over(own('hover'), bg)], ['chosen ', over(own('sel'), bg)]]) {
+        check(`a count in a tab on ${state}${where}`, `rgba(${accent.map((c, i) => c * countMix + ink[i] * (1 - countMix))},1)`, on);
+        check(`breathing mark at its faintest on ${state}${where}`, `rgba(${accent},${v('breath')})`, on, 3);
+        for (const mark of ['here', 'ok', 'warn', 'bad', 'faint', 'accent']) check(`${mark} mark on ${state}${where}`, own(mark), on, 3);
+      }
     }
   }
   assert.deepEqual([...new Set(bad)], []);
@@ -95,7 +98,7 @@ test('parts name no colour of their own, so a skin can change all of them', () =
 });
 // ---- parts ----
 const PARTS = `bu-btn bu-btn2 bu-btn3 bu-big bu-sq bu-tabs bu-tab bu-in bu-thread bu-bar bu-pagebar bu-end bu-say bu-sec bu-figs
-  bu-rows bu-row bu-acts bu-table bu-state bu-check bu-switch bu-field bu-meter bu-swatches bu-fold bu-head bu-body bu-detail
+  bu-rows bu-row bu-acts bu-table bu-state bu-opt bu-check bu-switch bu-field bu-meter bu-swatches bu-fold bu-head bu-body bu-detail
   bu-menu bu-pop bu-msg bu-page bu-title bu-quiet`.split(/\s+/);
 test('the parts in the css are the parts in the list: none missing, none left over', () => {
   const inCss = new Set([...css.matchAll(/[.#](bu-[\w-]+)/g)].map((m) => m[1]));
@@ -109,7 +112,8 @@ test('nothing is a pill: corners stay under 40px, and only a circle uses a perce
   for (const s of sizes) assert.ok(/^(var\(--bu-r[\w-]*\)|50%)$/.test(s) || parseFloat(s) < 40, s);
   assert.ok(!css.includes('999px'));
 });
-test('tick boxes and switches have an edge you can see', () => {
+test('tick boxes, switches and fields have an edge you can see', () => {
+  assert.match(block('\n.bu-field'), /border:1px solid var\(--bu-edge\)/);
   for (const sel of ['.bu-check>input', '.bu-switch']) assert.match(block(sel), /border:1\.5px solid var\(--bu-faint\)/, sel);
 });
 test('everything that moves sits in one block, off for calm and for reduced motion', () => {
@@ -122,6 +126,27 @@ test('everything that moves sits in one block, off for calm and for reduced moti
 test('the breathing mark breathes, and no fainter than the look allows', () => {
   assert.match(css, /@keyframes bu-run\{to\{opacity:var\(--bu-breath\)\}\}/);
   for (const skin of Object.keys(UI.SKINS)) assert.ok(values(skin, 'dark')('breath') < 1, skin);
+});
+test('only a mark without words has a fixed width in a row, so a state with words is never squeezed', () => {
+  for (const [, sel, rule] of css.matchAll(/([^{}]*\.bu-row[^{}]*\.bu-state[^{}]*)\{([^{}]*)\}/g)) if (/(^|;)width:/.test(rule)) assert.match(sel, /\.bu-state:empty$/);
+  assert.match(rd('demo.html'), /<\/div><span class="bu-state" data-s="ok">[^<]+<\/span><\/div>/);
+});
+test('a fold clips only while it moves, so a menu inside an open one is not cut off', () => {
+  assert.match(block('.bu-body>*'), /overflow:clip/);
+  assert.match(block('.bu-head[aria-expanded=true]+.bu-body>*'), /overflow:visible/);
+});
+test('a settings line has no inset and no rule of its own', () => {
+  assert.doesNotMatch(block('.bu-opt'), /padding|border|margin/);
+  assert.match(rd('demo.html'), /class="bu-opt"/);
+});
+test('the pane has its width from one value', () => {
+  assert.match(block(':root'), /--bu-detail-w:330px/);
+  assert.equal(css.split('330px').length, 2);
+  for (const sel of ['.bu-detail[data-open]', '.bu-detail>*']) assert.match(block(sel), /(^|;)width:var\(--bu-detail-w\)/, sel);
+});
+test('a narrow window has a smaller sentence and a narrower top bar', () => {
+  const narrow = css.slice(css.indexOf('@media (max-width:760px){'));
+  assert.match(narrow, /\.bu-say\{font-size:22px\}/); assert.match(narrow, /\.bu-bar\{padding-inline:18px\}/);
 });
 test('hidden hides every part', () => assert.match(css, /:root \[class\]\[hidden\]\{display:none\}/));
 test('the demo page and the README show every part', () => {

@@ -8,7 +8,7 @@
 main{padding:30px 38px 44px;overflow-y:auto}
 main>*{max-width:900px}
 .form{display:grid;gap:12px;justify-items:start}
-.form>:is(.bu-row,.bu-field,.bu-meter){width:100%}
+.form>:is(.bu-opt,.bu-field){width:100%}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.app>aside:not(.bu-detail){display:none}main{padding:22px 18px 36px}}
 </style></head>
 <body><div class="app">
@@ -49,7 +49,8 @@ main>*{max-width:900px}
       <tbody><tr><td>October</td><td data-num>104</td><td data-num>6</td><td>The Lantern Atlas<small>Eight readers</small></td></tr><tr><td>November</td><td data-num>97</td><td data-num>11</td><td>Salt and Paper</td></tr></tbody></table></section>
 
   <section class="bu-sec"><h2>The building</h2>
-    <p><span class="bu-state" data-s="ok">Scanner ready</span> &ensp; <span class="bu-state" data-s="warn">Shelf B nearly full</span> &ensp; <span class="bu-state" data-s="bad">Printer not answering</span> &ensp; <span class="bu-state" data-s="off">Kiosk switched off</span> &ensp; <span class="bu-state" data-s="run">Copying last night's list</span></p></section>
+    <p><span class="bu-state" data-s="ok">Scanner ready</span> &ensp; <span class="bu-state" data-s="warn">Shelf B nearly full</span> &ensp; <span class="bu-state" data-s="bad">Printer not answering</span> &ensp; <span class="bu-state" data-s="off">Kiosk switched off</span> &ensp; <span class="bu-state" data-s="run">Copying last night's list</span></p>
+    <div class="bu-rows"><div class="bu-row"><div><b>Old maps</b><small>Twelve boxes in the back room</small></div><span class="bu-state" data-s="ok">Stored on the shelf</span></div></div></section>
 
   <section class="bu-sec"><h2>Settings</h2>
     <nav class="bu-tabs" data-bu-nav aria-label="Settings"><button class="bu-tab">General</button><button class="bu-tab" aria-current="page">Appearance</button><button class="bu-tab">Reminders</button><button class="bu-tab">Opening hours</button><button class="bu-tab">Shelves</button><button class="bu-tab">Readers</button><button class="bu-tab">Connections</button><button class="bu-tab">Backups</button></nav>
@@ -61,8 +62,8 @@ main>*{max-width:900px}
       <button class="bu-btn2 bu-big">Send a test letter</button></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="true">The thread <small>the line that marks where you are</small></button><div class="bu-body"><div><div class="form">
       <div class="bu-swatches" role="group" aria-label="Colour"><button aria-pressed="true" aria-label="The look's own"></button><button style="background:#3ef0ff" aria-pressed="false" aria-label="Cyan"></button><button style="background:#c78bff" aria-pressed="false" aria-label="Violet"></button><button style="background:#ff7a90" aria-pressed="false" aria-label="Rose"></button></div>
-      <label class="bu-row"><span><b>No movement</b><small>Everything jumps straight to where it ends up</small></span><input type="checkbox" role="switch" class="bu-switch" id="calm"></label>
-      <label class="bu-row"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" checked></label></div></div></div></div>
+      <label class="bu-opt"><span><b>No movement</b><small>Everything jumps straight to where it ends up</small></span><input type="checkbox" role="switch" class="bu-switch" id="calm"></label>
+      <label class="bu-opt"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" checked></label></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="false">Backups</button><div class="bu-body"><div>The last one was made on Sunday, and it opens.</div></div></div></section>
 
   <section class="bu-sec"><h2>Icons</h2><div class="bu-acts" id="icons"></div></section>

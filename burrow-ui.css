@@ -19,6 +19,7 @@
   /* the thread. An app puts the owner's own colour in --bu-here-set on <html>, and it wins in every look */
   --bu-here-own:light-dark(#1f5f5b,#5fcbbd);--bu-here:var(--bu-here-set,var(--bu-here-own));
   --bu-r:6px;--bu-r-button:6px;--bu-r-field:6px;
+  --bu-detail-w:330px; /* a page that needs a wider pane sets its own */
   --bu-font:"Atkinson Hyperlegible",Verdana,sans-serif;--bu-read:Literata,Georgia,serif;
   --bu-breath:.72; /* how faint a breathing mark gets. A look with a softer accent stays nearer to full */
   --bu-spring:cubic-bezier(.3,1.35,.45,1);--bu-out:cubic-bezier(.2,.8,.2,1);
@@ -38,7 +39,7 @@
   color-scheme:light;
   --bu-page:#f7f4ee;--bu-side:#efeae0;--bu-card:#fffdf8;--bu-well:#ebe5d9;--bu-sel:rgba(31,29,26,.08);--bu-float:#fffdf8;
   --bu-line:rgba(31,29,26,.12);--bu-edge:rgba(31,29,26,.38);--bu-hover:rgba(31,29,26,.05);--bu-ink:#1f1d1a;--bu-muted:#5d564c;--bu-faint:#6b645a;
-  --bu-accent:#8a4f00;--bu-main:#8a4f00;--bu-main-line:#8a4f00;--bu-on:#ffffff;
+  --bu-accent:#8a4f00;--bu-breath:.77;--bu-main:#8a4f00;--bu-main-line:#8a4f00;--bu-on:#ffffff;
   --bu-side-faint:#696258; /* faint is 4.4:1 on a hovered row of this side bar */
 }
 :root[data-bu-skin=dark]{
@@ -55,7 +56,7 @@
   color-scheme:light;
   --bu-page:linear-gradient(160deg,#fcfaff 0%,#eee6fb 55%,#e1d4f6 100%);--bu-side:rgba(244,238,253,.6);--bu-card:#f9f8fb;--bu-well:#eeeaf4;--bu-sel:#d5cce4;--bu-float:#f9f8fb;
   --bu-line:#d1c7e2;--bu-edge:#9e8fb8;--bu-ink:#221931;--bu-muted:#58417f;
-  --bu-accent:#7a4fc4;--bu-breath:.85;--bu-main:#7a4fc4;--bu-main-line:#7a4fc4;--bu-on:#f1edf6;
+  --bu-accent:#7a4fc4;--bu-breath:.88;--bu-main:#7a4fc4;--bu-main-line:#7a4fc4;--bu-on:#f1edf6;
 }
 :root[data-bu-skin=dusk]{
   --bu-page:linear-gradient(160deg,#3a1d3c 0%,#2b1b26 50%,#2a1d17 100%);--bu-side:rgba(20,10,18,.45);--bu-card:#2c1d27;--bu-well:#1e141b;--bu-sel:#382633;--bu-float:#2c1d27;
@@ -87,7 +88,7 @@
 :root[data-bu-skin=glass]{
   --bu-page:rgba(14,12,22,.82);--bu-side:rgba(0,0,0,.22);--bu-card:#2a2531;--bu-well:rgba(0,0,0,.28);--bu-sel:rgba(255,255,255,.11);--bu-float:#2a2531;
   --bu-line:rgba(255,255,255,.12);--bu-edge:rgba(255,255,255,.34);--bu-hover:rgba(255,255,255,.06);--bu-ink:#f5f3ff;--bu-muted:#d4cfe0;--bu-faint:#c6c0d3;
-  --bu-accent:#e0a35a;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
+  --bu-accent:#e0a35a;--bu-breath:.82;--bu-main:#e0a35a;--bu-main-line:#e0a35a;--bu-on:#24160a;
 }
 /* Glass draws its own backdrop. An app whose window really is see-through adds data-bu-see-through to <html>. */
 :root[data-bu-skin=glass]:not([data-bu-see-through]){
@@ -122,7 +123,7 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-tabs{display:flex;flex-wrap:wrap;gap:0 24px;margin:22px 0 24px;border-bottom:1px solid var(--bu-line)}
 .bu-tab{padding:8px 0 10px;border:0;background:none;color:var(--bu-muted);font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
 .bu-tab:is(:hover,[aria-selected=true],[aria-current]:not([aria-current=false])){color:var(--bu-ink)}
-.bu-tab>b{margin-left:6px;color:color-mix(in srgb,var(--bu-accent) 80%,var(--bu-ink));font-variant-numeric:tabular-nums} /* a count. The accent alone is under 4.5:1 in three looks */
+.bu-tab>b{margin-left:6px;color:color-mix(in srgb,var(--bu-accent) 70%,var(--bu-ink));font-variant-numeric:tabular-nums} /* a count. The accent alone is under 4.5:1 in some looks */
 .bu-tabs.bu-in{display:inline-flex;gap:0 16px;margin:0;border:0}
 .bu-in>.bu-tab{padding:4px 0 5px}
 [data-bu-nav]{position:relative}
@@ -172,7 +173,7 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-rows{container-type:inline-size;margin:0;padding:0;border-top:1px solid var(--bu-line);list-style:none}
 .bu-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:2px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--bu-line)}
 .bu-row>:first-child{margin-right:12px}
-.bu-row>.bu-state{width:14px}
+.bu-row>.bu-state:empty{width:14px}
 .bu-row>:is(div,span):not(.bu-state,.bu-acts){grid-column:2;margin:0}
 .bu-row>:is(div,span):not(.bu-state,.bu-acts)~*{grid-column:3;margin:0 0 0 12px}
 .bu-row>*>b{display:block}
@@ -198,6 +199,11 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-state[data-s=off]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--bu-faint)}
 .bu-state[data-s=run]::before{background:var(--bu-accent)}
 
+/* one line of settings: the words in a span, then one control. No inset and no rule, so it fits in a fold */
+.bu-opt{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.bu-opt>:first-child{flex:1;min-width:180px}
+.bu-opt small{display:block;color:var(--bu-muted);font-size:13px}
+
 /* choices and fields. <label class="bu-check"><input type="checkbox"><span>Words</span></label>, or type="radio" */
 .bu-check{display:inline-flex;align-items:center;gap:8px;margin-right:22px;padding:4px 0;cursor:pointer}
 .bu-check>input{appearance:none;display:grid;place-items:center;flex:none;width:17px;height:17px;margin:0;border:1.5px solid var(--bu-faint);border-radius:4px;cursor:inherit}
@@ -211,7 +217,7 @@ body{margin:0;min-height:100vh;background:var(--bu-page);background-attachment:f
 .bu-switch::before{content:"";position:absolute;left:3px;top:3px;width:11px;height:11px;border-radius:3px;background:var(--bu-muted)}
 .bu-switch:checked{background:var(--bu-main);border-color:var(--bu-main-line)}
 .bu-switch:checked::before{transform:translateX(16px);background:var(--bu-on)}
-.bu-field{height:32px;min-width:0;padding:0 10px;border:1px solid var(--bu-line);border-radius:var(--bu-r-field);background:var(--bu-well);color:var(--bu-ink);font:inherit}
+.bu-field{height:32px;min-width:0;padding:0 10px;border:1px solid var(--bu-edge);border-radius:var(--bu-r-field);background:var(--bu-well);color:var(--bu-ink);font:inherit}
 .bu-field::placeholder{color:var(--bu-faint);opacity:1}
 select.bu-field{padding:0 6px}
 select.bu-field option{background:var(--bu-float);color:var(--bu-ink)}
@@ -232,7 +238,8 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 .bu-head[aria-expanded=true]::after{transform:translateY(0) rotate(225deg)}
 .bu-body{display:grid;grid-template-rows:0fr;visibility:hidden} /* hidden, so nothing in a closed fold can be tabbed to */
 .bu-head[aria-expanded=true]+.bu-body{grid-template-rows:1fr;visibility:inherit}
-.bu-body>*{min-width:0;min-height:0;padding:0 6px;overflow:clip;overflow-clip-margin:7px} /* 7px: room for a focus line at the edge */
+.bu-body>*{min-width:0;min-height:0;padding:0 6px;overflow:clip}
+.bu-head[aria-expanded=true]+.bu-body>*{overflow:visible} /* a menu in it may hang out below */
 .bu-body>*::after{content:"";display:block;height:18px} /* padding here would keep a closed fold open */
 [data-bu-nav=y] .bu-fold{border:0}
 [data-bu-nav=y] .bu-head::after{margin-left:9px}
@@ -241,8 +248,8 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 
 /* the pane beside a list, last in a flex row or an "auto" grid column. It holds one element, and data-open opens it */
 .bu-detail{flex:none;width:0;overflow:hidden;visibility:hidden;background:var(--bu-well)}
-.bu-detail[data-open]{width:330px;visibility:inherit}
-.bu-detail>*{width:330px;height:100%;padding:22px;border-left:1px solid var(--bu-line);overflow-y:auto}
+.bu-detail[data-open]{width:var(--bu-detail-w);visibility:inherit}
+.bu-detail>*{width:var(--bu-detail-w);height:100%;padding:22px;border-left:1px solid var(--bu-line);overflow-y:auto}
 .bu-detail .bu-title{margin:14px 0 4px}
 .bu-detail dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:18px 0;font-size:14px}
 .bu-detail dt{color:var(--bu-faint)}
@@ -250,6 +257,8 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 :is(.bu-detail,.bu-pop) .bu-title{font:600 21px/1.25 var(--bu-read)}
 :is(.bu-detail,.bu-pop) p{margin:8px 0 0}
 @media (max-width:760px){
+  .bu-bar{padding-inline:18px}
+  .bu-say{font-size:22px}
   .bu-detail{position:fixed;inset:0;z-index:5}
   .bu-detail[data-open]{width:auto;background:linear-gradient(var(--bu-well),var(--bu-well)),var(--bu-float)} /* the well of Glass is see-through */
   .bu-detail[data-open]>*{width:100%;border:0}
@@ -297,6 +306,7 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
   .bu-meter>i{transition:width .3s linear}
   .bu-head::after{transition:transform .34s ease-in-out}
   .bu-body{transition:grid-template-rows .34s ease-in-out,visibility .34s}
+  .bu-head[aria-expanded=true]+.bu-body>*{transition:overflow 0s .34s allow-discrete} /* clipped until it is all the way open */
   .bu-detail{transition:width .38s var(--bu-out),visibility .38s}
   .bu-msg{transition:transform .45s var(--bu-spring),visibility .45s}
   .bu-pull{transition:transform .45s cubic-bezier(.2,.9,.25,1.25)}
