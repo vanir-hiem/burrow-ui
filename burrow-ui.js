@@ -34,22 +34,30 @@
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   function seenOn(colour, grounds) { // mixed with white on dark grounds and black on light ones, which keeps the hue
     const own = rgb(colour), end = lum(grounds[0]) < .18 ? 255 : 0;
-    for (let t = 0; ; t++) {
+    for (let t = 0; t <= 255; t++) {
       const c = own.map((v) => Math.round(v + (end - v) * t / 255));
-      if (t === 255 || grounds.every((g) => ratio(c, g) >= 3)) return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+      if (grounds.every((g) => ratio(c, g) >= 3)) return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
     }
+    return colour; // nothing is seen on all of them: the owner's own is better than plain black or white
   }
   function fit() {
     const html = document.documentElement, css = html.style;
-    const page = opt.colour && getComputedStyle(html).getPropertyValue('--bu-page'); // empty without the stylesheet
-    if (!page) return ['--bu-here-fit', '--bu-side-here-fit'].forEach((n) => css.removeProperty(n));
-    const probe = document.createElement('i'); html.append(probe); // the browser works out var() and light-dark() for us
-    const read = (name) => { probe.style.color = `var(--bu-${name})`; return getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); };
-    const pages = (page.includes('gradient') ? page.match(/#\w{6}/g).map(rgb) : [read('page')]).map((c) => over(c, [255, 255, 255])); // see-through Glass at its worst
-    const on = (names, under) => names.map((n) => over(read(n), under));
-    css.setProperty('--bu-here-fit', seenOn(opt.colour, pages.flatMap((p) => [p, ...on(['card', 'float', 'well', 'sel'], p)])));
-    css.setProperty('--bu-side-here-fit', seenOn(opt.colour, pages.flatMap((p) => { const [bar] = on(['side'], p); return [bar, ...on(['side-sel'], bar)]; })));
-    probe.remove();
+    const drop = () => ['--bu-here-fit', '--bu-side-here-fit'].forEach((n) => css.removeProperty(n));
+    let probe;
+    try {
+      const page = opt.colour && getComputedStyle(html).getPropertyValue('--bu-page'); // empty without the stylesheet
+      if (!page) return drop();
+      probe = document.createElement('i'); html.append(probe); // the browser works out var() and light-dark() for us
+      probe.style.setProperty('transition', 'none', 'important'); // or an app's transition on everything gives the colour before
+      const read = (name) => { probe.style.color = `var(--bu-${name})`; return getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); };
+      // a page an app made transparent shows the app's own backdrop, and a gradient may name no #colour: the card stands for both
+      const own = page.includes('gradient') ? page.match(/#\w{6}/g)?.map(rgb) : [read('page')].filter((c) => c[3] !== 0);
+      const pages = (own?.length ? own : [read('card')]).map((c) => over(c, [255, 255, 255])); // see-through Glass at its worst
+      const on = (names, under) => names.map((n) => over(read(n), under));
+      css.setProperty('--bu-here-fit', seenOn(opt.colour, pages.flatMap((p) => [p, ...on(['card', 'float', 'well', 'sel'], p)])));
+      css.setProperty('--bu-side-here-fit', seenOn(opt.colour, pages.flatMap((p) => { const [bar] = on(['side'], p); return [bar, ...on(['side-sel'], bar)]; })));
+    } catch { drop(); } // whatever an app's css holds, the look still goes on
+    finally { probe?.remove(); }
   }
 
   const stop = (el, id) => { const going = el.getAnimations().filter((a) => a.id === id); going.forEach((a) => a.cancel()); return going.length; };

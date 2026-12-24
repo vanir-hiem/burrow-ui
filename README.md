@@ -99,7 +99,7 @@ ignored. `set()` gives back the options as they are now.
 | Option | What it does |
 | --- | --- |
 | `calm` | `true`: no movement. Puts `bu-calm` on `<html>` |
-| `colour` | The owner's own thread colour, as `#rrggbb`. Goes to `--bu-here-set` on `<html>`. Where it would be under 3:1 in the current look the thread shows it deeper or lighter (same hue), in the page and the side bar each; the value you passed stays as it is. An app that sets `--bu-here-set` itself gets it as it is. `''` is the look's own, and so are `#3ef0ff` (the default before 1.0) and black, which a dark look hides. `BurrowUI.readColour(value)` gives what will be used |
+| `colour` | The owner's own thread colour, as `#rrggbb`. Goes to `--bu-here-set` on `<html>`. Where it would be under 3:1 in the current look the thread shows it deeper or lighter (same hue), in the page and the side bar each; the value you passed stays as it is. An app that sets `--bu-here-set` itself gets it as it is. An app that passes `colour` should change it through `start` or `set` too: the fitted value wins over a `--bu-here-set` written later. `''` is the look's own, and so are `#3ef0ff` (the default before 1.0) and black, which a dark look hides. `BurrowUI.readColour(value)` gives what will be used |
 | `magnetic` | `true`: buttons and tabs near the pointer lean toward it. Off by default. Put `data-bu-still` on anything that should never lean, such as a page someone is writing on |
 | `pull`, `card` | For an app with its own class names: what leans, and which of those are cards |
 

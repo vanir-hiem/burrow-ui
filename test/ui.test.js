@@ -98,20 +98,31 @@ test('parts name no colour of their own, so a skin can change all of them', () =
 });
 // ---- the owner's colour on a look that hides it: the script shows it deeper or lighter ----
 const src = rd('burrow-ui.js');
-function run(colour, skin, os) { // the real script, on a page that only knows the values of a look
-  const seen = { skin, os, style: {} }, now = () => values(seen.skin, seen.os);
+// extra: values an app overrules. eases: the app has a transition on everything. broken: asking for a style throws
+function run(colour, skin, os, { extra = {}, eases = false, broken = false } = {}) { // the real script, on a page that only knows the values of a look
+  const seen = { skin, os, style: {} }, now = () => values(seen.skin, seen.os, extra);
+  const probeStyle = () => ({ setProperty(k, v, weight) { this[k] = v; this[`${k} weight`] = weight; } });
+  let was = [0, 0, 0, 1], options; // with a transition running, a changed colour still reads as the one before
   const html = { style: { setProperty: (k, v) => { seen.style[k] = v; }, removeProperty: (k) => { delete seen.style[k]; } }, classList: { toggle() {} }, append() {}, addEventListener() {} };
-  const computed = (e) => (e === html ? { getPropertyValue: (n) => now()(n.slice(5)) } : { color: `rgba(${rgba(now()(e.style.color.slice(9, -1))).join(', ')})` });
-  const world = { document: { documentElement: html, body: null, createElement: () => ({ style: {}, remove() {} }), querySelectorAll: () => [], addEventListener() {} }, getComputedStyle: computed,
+  const computed = (e) => {
+    if (broken) throw new Error('no style');
+    if (e === html) return { getPropertyValue: (n) => now()(n.slice(5)) };
+    const value = now()(e.style.color.slice(9, -1)), to = value === 'transparent' ? [0, 0, 0, 0] : rgba(value);
+    const shown = !eases || (e.style.transition === 'none' && e.style['transition weight'] === 'important') ? to : was;
+    was = to;
+    return { color: `rgba(${shown.join(', ')})` };
+  };
+  const world = { document: { documentElement: html, body: null, createElement: () => ({ style: probeStyle(), remove() {} }), querySelectorAll: () => [], addEventListener() {} }, getComputedStyle: computed,
     matchMedia: (q) => ({ matches: false, addEventListener: (type, fn) => { if (q.includes('color-scheme')) seen.computer = (to) => { seen.os = to; fn(); }; } }),
-    addEventListener() {}, requestAnimationFrame() {}, MutationObserver: class { constructor(fn) { seen.look = (to) => { seen.skin = to; fn([{ target: html, attributeName: 'data-bu-skin' }]); }; } observe() {} takeRecords() {} }, ResizeObserver: class {} };
+    addEventListener() {}, requestAnimationFrame() {}, MutationObserver: class { constructor(fn) { seen.look = (to) => { seen.skin = to; if (options.attributeFilter.includes('data-bu-skin')) fn([{ target: html, attributeName: 'data-bu-skin' }]); }; } observe(target, o) { options = o; } takeRecords() {} }, ResizeObserver: class {} };
   vm.runInNewContext(src, world);
   world.BurrowUI.start({ colour });
-  return Object.assign(seen, { UI: world.BurrowUI, shown: (name) => values(seen.skin, seen.os, seen.style)(name) });
+  return Object.assign(seen, { UI: world.BurrowUI, shown: (name) => values(seen.skin, seen.os, { ...extra, ...seen.style })(name) });
 }
 // what the thread lies on: the page and what is on it, and in a side bar the bar, plain and as the chosen row
-function grounds(skin, os) {
-  const v = values(skin, os), page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(c, [0, 0, 0])) : [over(v('page'), [255, 255, 255])];
+function grounds(skin, os, extra) {
+  const v = values(skin, os, extra), bare = v('page') === 'transparent'; // then the app's own backdrop shows, and the card stands for it
+  const page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(c, [0, 0, 0])) : [over(v(bare ? 'card' : 'page'), [255, 255, 255])];
   return {
     here: page.flatMap((p) => [p, ...['card', 'float', 'well', 'sel'].map((n) => over(v(n), p))]),
     'side-here': page.flatMap((p) => { const bar = over(v('side'), p); return [bar, over(v('side-sel'), bar)]; }),
@@ -143,6 +154,31 @@ test('the thread colour is fitted again when the look or the computer changes, a
   page.look('paper'); assert.equal(page.shown('here'), '#a6e22e');
   page.computer('light'); assert.ok(least(page.shown('here'), grounds('paper', 'light').here) >= 3); assert.notEqual(page.shown('here'), '#a6e22e');
   page.UI.set({ colour: '' }); assert.deepEqual(page.style, {});
+});
+for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) test(`a page an app made transparent is judged by the card in ${skin}, computer set to ${os}`, () => {
+  const extra = { '--bu-page': 'transparent' }, bad = [];
+  for (const colour of COLOURS) for (const [name, all] of Object.entries(grounds(skin, os, extra))) {
+    const shown = run(colour, skin, os, { extra }).shown(name);
+    if (least(shown, all) < 3 || (least(colour, all) >= 3 && shown !== colour)) bad.push(`${name} ${colour} -> ${shown} ${least(shown, all).toFixed(2)}`);
+  }
+  assert.deepEqual(bad, []);
+});
+test('where no step can be seen on everything, the chosen colour stays, never plain black or white', () => {
+  const page = run('#a6e22e', 'burrow', 'dark', { extra: { '--bu-page': '#000000', '--bu-card': '#ffffff' } });
+  assert.equal(page.shown('here'), '#a6e22e');
+});
+test("an app's transition on everything does not make the script read the colour before", () => {
+  for (const skin of ['daylight', 'glass']) {
+    const plain = run('#3b6fd4', skin, 'dark'), eased = run('#3b6fd4', skin, 'dark', { eases: true });
+    assert.deepEqual(eased.style, plain.style, skin);
+  }
+});
+test('a page gradient written another way, or a style that cannot be read, never stops the look', () => {
+  const extra = { '--bu-page': 'linear-gradient(160deg,rgb(250,250,250),navy)' };
+  const page = run('#a6e22e', 'daylight', 'light', { extra });
+  assert.ok(least(page.shown('here'), grounds('daylight', 'light', { '--bu-page': 'transparent' }).here) >= 3);
+  const broken = run('#a6e22e', 'daylight', 'light', { broken: true });
+  assert.deepEqual(broken.style, { '--bu-here-set': '#a6e22e' });
 });
 // ---- parts ----
 const PARTS = `bu-btn bu-btn2 bu-btn3 bu-big bu-sq bu-tabs bu-tab bu-in bu-thread bu-bar bu-pagebar bu-end bu-say bu-sec bu-figs
