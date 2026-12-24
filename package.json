@@ -6,6 +6,7 @@
     "burrow-ui.css",
     "burrow-ui.js",
     "icons.js",
+    "layout.js",
     "fonts/",
     "LICENSE-feather.txt"
   ],

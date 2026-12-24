@@ -146,3 +146,24 @@ rules above.
 MIT. The icon shapes are from [Feather](https://feathericons.com), also MIT: see [LICENSE-feather.txt](LICENSE-feather.txt).
 The typefaces, Atkinson Hyperlegible and Literata, are under the SIL Open Font License: see the two licences in
 [fonts](fonts).
+
+## Arranging panels
+`layout.js` holds the rules for panels on a grid that people move and resize: nothing overlaps, leaves the grid or gets
+smaller than its least size. Load it with `<script src="layout.js"></script>` (before or after `burrow-ui.js`) or
+`require('burrow-ui/layout.js')`.
+
+```js
+const makeLayout = BurrowUI.makeLayout; // or the require above
+const L = makeLayout({ W: 24, H: 52, USUAL: { day: [0, 0, 24, 8] }, MIN: { day: [10, 4] } });
+```
+
+A layout is `{ id: [left, top, right, bottom] }`. `USUAL` holds the usual places, `MIN` the least `[width, height]`
+(4 by 4 for an id it does not name). `move(l, id, x, y, over)`, `pull(l, id, side, line)`, `hide(l, id)` and
+`show(l, id, old)` give a new layout and leave `l` alone.
+
+- `move` gives `null` when the panel cannot go there.
+- `show` puts a panel back at `old` (its usual place when left out, so an id with no usual place needs `old`), and
+  neighbours give that space back. If they cannot, it uses the biggest free spot, no larger than the usual size (or
+  `old`'s). When there is no room it gives `null`: say "No room. Make another panel smaller first."
+- `pack(l, was)` makes the list to save, hidden panels included, and `unpack(list, known)` reads it back as
+  `{ lay, was }`, or `null` when it does not fit. Pass in `known` every id the page has now, when panels come and go.
