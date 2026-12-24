@@ -4,10 +4,11 @@
 // texts: { 'panel/panel.css': '…' }, css: the text of the package's own burrow-ui.css. Gives one line per finding.
 function files(texts, css) {
   // whatever starts with bu- or --bu-: class names and values. Not data-bu-…, and a name that ends in - is only being put together
-  const NAME = /(?<![\w-])(?:--)?bu-[\w-]*/g;
+  const NAME = /(?<![\w\/-])(?:--)?bu-[\w-]*(?!\.(?:png|jpe?g|gif|webp|svg|ico|css|js|html|json|woff2?)(?![\w-]))(?![\w-])/g; // not in a path or a file name
   const known = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').match(NAME), 'bu-glide', 'bu-leave']); // the last two: what burrow-ui.js calls its animations
   // a radius, or a custom property, and what it is set to: in css, in a style="…", or set by a script
   const SET = /(border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius|border(?:(?:Top|Bottom|Start|End)(?:Left|Right|Start|End))?Radius|(?<![\w-])--[\w-]+)["'`]?\s*(?::|=(?!=)|,(?=\s*["'`]))\s*["'`]?((?:[^;{}"'`,()<>\n]|\((?:[^()\n]|\([^()\n]*\))*\))*)/g;
+  const EITHER = /(border(?:(?:Top|Bottom|Start|End)(?:Left|Right|Start|End))?Radius)\s*(?::|=(?!=))[^;\n]*?\?\s*(["'`])([^"'`\n]*)\2\s*:\s*(["'`])([^"'`\n]*)\4/g; // on ? '999px' : ''
   const pill = (value, plain) => /infinity/.test(value)
     || (plain && /^[\d.\s]+$/.test(value) && value.split(/\s+/).some((n) => +n >= 40)) // borderRadius: 999 in a script
     || [...value.matchAll(/(?<![\w.-])(\d*\.?\d+(?:e\d+)?)(px|rem|em|%|vmax|vmin|vw|vh)(?![\w.])/g)]
@@ -15,7 +16,8 @@ function files(texts, css) {
 
   const read = Object.entries(texts).map(([file, text]) => {
     const t = String(text).replace(/^.*bu-allow.*$/gm, '');
-    return { file, t, set: [...t.matchAll(SET)], line: (i) => t.slice(0, i).split('\n').length };
+    const either = [...t.matchAll(EITHER)].flatMap((m) => [m[3], m[5]].map((value) => Object.assign([m[0], m[1], value], { index: m.index })));
+    return { file, t, set: [...t.matchAll(SET), ...either], line: (i) => t.slice(0, i).split('\n').length };
   });
   // the custom properties that hold a radius: by their name, or because a radius (or one of these) uses them
   const radii = new Set(), sets = [...read.flatMap((r) => r.set), ...css.matchAll(SET)];
@@ -79,6 +81,36 @@ function page() {
   // the window's own frame is not a box
   const frame = (e) => { const r = e.getBoundingClientRect(); return r.width >= root.clientWidth - 4 && r.height >= root.clientHeight - 4; };
 
+  // is the end of these words hidden? Each way, what counts is the nearest box round them that hides or scrolls
+  const cut = (e, words) => {
+    const rects = words.flatMap((n) => { const range = document.createRange(); range.selectNodeContents(n); return [...range.getClientRects()]; });
+    let across = true, down = true, at = 'static', line = null; // line: the box whose lines the words are on
+    for (let a = e; a && a !== document.body && a !== root && (across || down); a = a.parentElement) {
+      const s = getComputedStyle(a), inline = /^(inline|contents)$/.test(s.display);
+      if (!line && !inline) line = a;
+      // what is lifted out of the page is not clipped by a box it does not hang on
+      const hangs = s.transform && s.transform !== 'none';
+      if (a !== e && !hangs && (at === 'fixed' || (at === 'absolute' && s.position === 'static'))) continue;
+      at = s.position;
+      if (inline) continue;
+      if (s.webkitLineClamp && s.webkitLineClamp !== 'none') down = false;
+      const q = a.getBoundingClientRect(), k = a.offsetWidth ? q.width / a.offsetWidth : 1; // k: a page scaled to its screen
+      const left = q.left + a.clientLeft * k, right = left + a.clientWidth * k, bottom = q.top + (a.clientTop + a.clientHeight) * k;
+      if (across && s.overflowX !== 'visible') {
+        across = false;
+        // dots show only for words on the lines of the very box that asks for them, and not in a flex or grid box
+        const dots = s.textOverflow === 'ellipsis' && line === a && !/flex|grid/.test(s.display);
+        // wholly outside is something else: a slide waiting its turn, or words put away on purpose
+        if (/hidden|clip/.test(s.overflowX) && !dots && rects.some((r) => (r.right > right + 1 && r.left < right) || (r.left < left - 1 && r.right > left))) return true;
+      }
+      if (down && s.overflowY !== 'visible') {
+        down = false;
+        if (/hidden|clip/.test(s.overflowY) && rects.some((r) => r.bottom > bottom + 4)) return true;
+      }
+    }
+    return false;
+  };
+
   // what may have an edge: buttons, fields (tick boxes, switches), pictures, what floats, and real objects with what is in them
   const MAY = `button,summary,.bu-btn,.bu-btn2,.bu-btn3,[role=button],
     input,select,textarea,.bu-field,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=searchbox],[role=combobox],[role=checkbox],[role=radio],[role=switch],[role=slider],
@@ -111,16 +143,12 @@ function page() {
 
     if (e.matches('.bu-btn') && !e.closest(POPUP)) filled.push(e);
 
-    // words cut off: only what holds words itself and hides the end of them
-    if (!e.matches('input,select,textarea,option') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) {
-      const across = /hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1 && s.textOverflow !== 'ellipsis';
-      const down = /hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 4 && s.webkitLineClamp === 'none';
-      if (e.clientWidth && (across || down)) say('cut off', e);
-    }
+    const words = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+    if (words.length && !e.matches('input,select,textarea,option') && cut(e, words)) say('cut off', e);
 
     // the game's font is drawn for 16px and its double
     if (/^["']?RuneScape/i.test(s.fontFamily) && !['16px', '32px', '0px'].includes(s.fontSize)
-      && (e.matches('input,select,textarea') || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))) say(`game font at ${s.fontSize}`, e);
+      && (e.matches('input,select,textarea') || words.length)) say(`game font at ${s.fontSize}`, e);
   }
   filled.slice(1).forEach((e) => say(`more than one filled button (${filled.length})`, e));
   for (const e of [root, ...all.filter((a) => a.localName === 'main' && /auto|scroll|hidden/.test(getComputedStyle(a).overflowX) && seen(a))])

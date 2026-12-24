@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const check = require('../check.js'), css = rd('burrow-ui.css');
 const one = (text, name = 'a.css') => check.files({ [name]: text }, css);
@@ -51,8 +51,27 @@ test("the package's own files pass", () => {
   const own = Object.fromEntries(['burrow-ui.css', 'burrow-ui.js', 'icons.js', 'layout.js', 'demo.html'].map((f) => [f, rd(f)]));
   assert.deepEqual(check.files(own, css), []);
 });
-test('page stands alone: its text can be run anywhere', () => {
-  const made = new Function(`return (${check.page})`)();
-  assert.equal(typeof made, 'function');
+test('page stands alone: its text runs where nothing from this file exists', () => {
+  // one visible element with an edge and words, on a page too wide: enough to go through the whole checker
+  const rect = { left: 0, top: 0, right: 200, bottom: 50, width: 200, height: 50 };
+  const style = { display: 'block', position: 'static', overflowX: 'visible', overflowY: 'visible', clipPath: 'none', clip: 'auto', outlineStyle: 'none', boxShadow: 'none', backgroundImage: 'none', backgroundColor: 'rgb(0, 0, 0)', fontFamily: 'serif', fontSize: '15px' };
+  for (const side of ['Top', 'Right', 'Bottom', 'Left']) Object.assign(style, { [`border${side}Width`]: '1px', [`border${side}Style`]: 'solid', [`border${side}Color`]: 'rgb(1, 2, 3)' });
+  for (const c of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']) style[`border${c}Radius`] = '0px';
+  const body = {}, el = { localName: 'div', textContent: 'Words', parentElement: body, childNodes: [{ nodeType: 3, data: 'Words' }], getAttribute: () => 'bu-btn',
+    checkVisibility: () => true, closest: () => null, matches: (s) => s === '.bu-btn', getBoundingClientRect: () => rect };
+  body.querySelectorAll = () => [el, el];
+  const document = { body, documentElement: { clientWidth: 800, clientHeight: 600, scrollWidth: 900 }, createRange: () => ({ selectNodeContents() {}, getClientRects: () => [rect] }) };
+  const got = vm.runInNewContext(`(${check.page})()`, { document, window: { scrollX: 0, scrollY: 0 }, getComputedStyle: () => style });
+  assert.deepEqual([...got], ['box: div.bu-btn "Words"', 'more than one filled button (2): div.bu-btn "Words"', 'wider than its window by 100px: the page']);
+});
+test('a bu- in the middle of a path or a url is not a class', () => {
+  assert.deepEqual(one('a{background:url(img/bu-tile.png)}\nb{src:url(bu-mark.svg)}\nx = "https://x.test/bu-list";'), []);
+  says('.bu-card.js-open{}', /bu-card/);
+});
+test('a pill behind a condition in a script is reported', () => {
+  says('el.style.borderRadius = on ? "999px" : "";', /pill/);
+  says("el.style.borderTopLeftRadius = a > 1 ? '6px' : '50px';", /pill/);
+  says('({ borderRadius: on ? "6px" : "99em" })', /pill/);
+  assert.deepEqual(one('el.style.borderRadius = w > 100 ? "6px" : "";'), []);
 });
 test('the checker ships with the package', () => assert.ok(JSON.parse(rd('package.json')).files.includes('check.js')));
