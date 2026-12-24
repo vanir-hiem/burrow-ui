@@ -8,7 +8,7 @@ function files(texts, css) {
   const known = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').match(NAME), 'bu-glide', 'bu-leave']); // the last two: what burrow-ui.js calls its animations
   // a radius, or a custom property, and what it is set to: in css, in a style="…", or set by a script
   const SET = /(border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius|border(?:(?:Top|Bottom|Start|End)(?:Left|Right|Start|End))?Radius|(?<![\w-])--[\w-]+)["'`]?\s*(?::|=(?!=)|,(?=\s*["'`]))\s*["'`]?((?:[^;{}"'`,()<>\n]|\((?:[^()\n]|\([^()\n]*\))*\))*)/g;
-  const EITHER = /(border(?:(?:Top|Bottom|Start|End)(?:Left|Right|Start|End))?Radius)\s*(?::|=(?!=))[^;\n]*?\?\s*(["'`])([^"'`\n]*)\2\s*:\s*(["'`])([^"'`\n]*)\4/g; // on ? '999px' : ''
+  const EITHER = /(border(?:(?:Top|Bottom|Start|End)(?:Left|Right|Start|End))?Radius)\s*(?::|=(?!=))[^;,{}\n]*?\?\s*(["'`])([^"'`\n]*)\2\s*:\s*(["'`])([^"'`\n]*)\4/g; // on ? '999px' : ''
   const pill = (value, plain) => /infinity/.test(value)
     || (plain && /^[\d.\s]+$/.test(value) && value.split(/\s+/).some((n) => +n >= 40)) // borderRadius: 999 in a script
     || [...value.matchAll(/(?<![\w.-])(\d*\.?\d+(?:e\d+)?)(px|rem|em|%|vmax|vmin|vw|vh)(?![\w.])/g)]
@@ -83,6 +83,8 @@ function page() {
 
   // is the end of these words hidden? Each way, what counts is the nearest box round them that hides or scrolls
   const cut = (e, words) => {
+    // a font's own box can be taller than the line it is set on: up and down, what counts is the lower edge of the line
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || Infinity; // 'normal': the font's box is the line
     const rects = words.flatMap((n) => { const range = document.createRange(); range.selectNodeContents(n); return [...range.getClientRects()]; });
     let across = true, down = true, at = 'static', line = null; // line: the box whose lines the words are on
     for (let a = e; a && a !== document.body && a !== root && (across || down); a = a.parentElement) {
@@ -105,7 +107,7 @@ function page() {
       }
       if (down && s.overflowY !== 'visible') {
         down = false;
-        if (/hidden|clip/.test(s.overflowY) && rects.some((r) => r.bottom > bottom + 4)) return true;
+        if (/hidden|clip/.test(s.overflowY) && rects.some((r) => Math.min(r.bottom, (r.top + r.bottom + lh * k) / 2) > bottom + 4)) return true;
       }
     }
     return false;

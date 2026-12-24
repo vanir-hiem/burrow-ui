@@ -40,7 +40,7 @@ test('a clean text gives nothing', () => {
   assert.deepEqual(check.files({
     'a.html': '<html data-bu-skin="burrow"><nav class="bu-tabs bu-in" data-bu-nav data-bu-one><button class="bu-tab" data-bu-still></button></nav><aside data-bu-object>',
     'a.css': ':root{--bu-here-set:#123456;--bu-detail-w:420px;--pad-r:48px;--own:999px}.a{border-radius:50%;width:var(--own)}.b{border-radius:var(--bu-r)}.c{border-radius:39px}.d{border-radius:calc(var(--bu-r) - 2px) 2em 0 0}.bu-btn3{margin:0}[data-bu-skin=glass]{--bu-ink:red}',
-    'a.js': "b.className = i ? 'bu-btn2' : 'bu-btn';\nx = `bu-btn${n} bu-${kind} --bu-side-${k}`;\ny = 'bu-' + z;\nel.style.borderRadius = r + 'px'; if (el.style.borderRadius === '999px') {}\nel.getAnimations().filter((a) => a.id === 'bu-glide' || a.id === 'bu-leave');\nhtml.dataset.buSkin; border.borderRadius = 6;",
+    'a.js': "b.className = i ? 'bu-btn2' : 'bu-btn';\nx = `bu-btn${n} bu-${kind} --bu-side-${k}`;\ny = 'bu-' + z;\nel.style.borderRadius = r + 'px'; if (el.style.borderRadius === '999px') {}\nel.getAnimations().filter((a) => a.id === 'bu-glide' || a.id === 'bu-leave');\nx = { borderRadius: '6px', width: open ? '320px' : '0px' };\ny = { borderRadius: r, maxWidth: wide ? '600px' : '100%' };\nhtml.dataset.buSkin; border.borderRadius = 6;",
   }, css), []);
 });
 test('a line with bu-allow is skipped, and only that line', () => {
