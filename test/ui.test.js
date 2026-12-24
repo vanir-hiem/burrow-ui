@@ -30,15 +30,18 @@ for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) te
   const page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(c, [0, 0, 0])) : [over(v('page'), [255, 255, 255])];
   const check = (what, ink, bg, least = 4.5) => { const r = ratio(over(ink, bg), bg); if (r < least) bad.push(`${what} ${r.toFixed(2)}`); };
   for (const p of page) {
-    for (const where of ['page', 'side', 'float', 'card', 'side-float']) {
-      const bg = where === 'page' ? p : over(v(where), p), own = (name) => v((where.startsWith('side') ? 'side-' : '') + name);
+    for (const where of ['page', 'side', 'float', 'card', 'side-float', 'well']) {
+      const bg = where === 'page' ? p : over(v(where), p), own = (name) => v((where.startsWith('side') && name !== 'edge' ? 'side-' : '') + name);
+      // no part puts faint words on a chosen row, or on a hovered one in the pane (where Daylight has 4.24)
       for (const word of ['ink', 'muted', 'faint']) {
         check(`${word} on ${where}`, own(word), bg);
-        for (const on of ['well', 'hover', ...(word === 'faint' ? [] : ['sel'])]) check(`${word} on ${on} on ${where}`, own(word), over(own(on), bg));
+        for (const on of ['well', ...(word === 'faint' ? where === 'well' ? [] : ['hover'] : ['hover', 'sel'])]) check(`${word} on ${on} on ${where}`, own(word), over(own(on), bg));
       }
       check('main button on ' + where, own('on'), over(own('main'), bg));
+      check('button edge on ' + where, own('edge'), bg, 2);
       const [accent, ink] = [own('accent'), own('ink')].map((c) => over(c, bg)); // the color-mix of .bu-tab>b
       check('a count in a tab on ' + where, `rgba(${accent.map((c, i) => c * .8 + ink[i] * .2)},1)`, bg);
+      check('breathing mark at its faintest on ' + where, `rgba(${rgba(own('accent')).slice(0, 3)},${v('breath')})`, bg, 3);
       for (const mark of ['here', 'ok', 'warn', 'bad', 'faint', 'accent']) for (const on of [bg, over(own('hover'), bg), over(own('sel'), bg)]) check(`${mark} mark on ${where}`, own(mark), on, 3);
     }
   }
@@ -65,6 +68,10 @@ test("the owner's thread colour wins in every look, in the side bar too", () => 
 test('the side bar hands every colour of its own to the parts inside it', () => {
   const bar = pairs(block('.bu-bar:has([data-bu-nav=y])'));
   for (const name of Object.keys(pairs(block(':root')))) if (name.startsWith('--bu-side-')) assert.equal(bar[name.replace('side-', '')], `var(${name})`, name);
+});
+test('the pane beside a list is drawn on the well, and never takes on the side bar', () => {
+  assert.match(block('.bu-detail'), /background:var\(--bu-well\)/);
+  for (const [, sel, rule] of css.matchAll(/([^{}]*\.bu-detail[^{}]*)\{([^{}]*)\}/g)) assert.doesNotMatch(rule, /--bu-side|--bu-[\w-]+:/, sel);
 });
 test('no look rounds anything into a pill', () => {
   for (const [, name, size] of css.matchAll(/(--bu-r(?:-\w+)*):([^;]+);/g)) assert.equal(size, '6px', name);
@@ -111,6 +118,10 @@ test('everything that moves sits in one block, off for calm and for reduced moti
   do { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; } while (end < css.length && (depth || !css.slice(start, end).includes('{')));
   assert.ok(start > 0);
   assert.doesNotMatch(css.slice(0, start) + css.slice(end), /transition|animation|:active/);
+});
+test('the breathing mark breathes, and no fainter than the look allows', () => {
+  assert.match(css, /@keyframes bu-run\{to\{opacity:var\(--bu-breath\)\}\}/);
+  for (const skin of Object.keys(UI.SKINS)) assert.ok(values(skin, 'dark')('breath') < 1, skin);
 });
 test('hidden hides every part', () => assert.match(css, /:root \[class\]\[hidden\]\{display:none\}/));
 test('the demo page and the README show every part', () => {
