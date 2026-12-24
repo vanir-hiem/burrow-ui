@@ -287,7 +287,7 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
 ::-webkit-scrollbar-thumb:hover{background-color:var(--bu-accent)}
 
 /* ---- movement. All of it is in here, so bu-calm on <html> or the computer's own setting stops all of it.
-   Words are never scaled or tilted. burrow-ui.js adds bu-thread, bu-pull and bu-near ---- */
+   Words are never scaled or tilted. burrow-ui.js adds bu-pull and bu-near, and moves the thread and rows itself ---- */
 @keyframes bu-page-in{from{opacity:0;transform:translateY(6px)}}
 @keyframes bu-run{to{opacity:var(--bu-breath)}}
 @media (prefers-reduced-motion:no-preference){:root:not(.bu-calm){
@@ -298,7 +298,6 @@ textarea.bu-field{height:auto;padding:8px 10px;resize:vertical}
   :is(.bu-btn,.bu-btn2,.bu-btn3):active:not(:disabled){transform:translateY(1px)}
   :is(.bu-tab,.bu-head){transition:color .2s}
   :is(.bu-row,.bu-table tr){transition:background .15s}
-  .bu-thread{transition:transform .42s var(--bu-spring),width .3s var(--bu-out),height .3s var(--bu-out)}
   .bu-check>input,.bu-switch{transition:background .2s,border-color .2s}
   .bu-check>input::after{transition:transform .25s var(--bu-spring)}
   .bu-switch::before{transition:transform .34s var(--bu-spring),background .2s}

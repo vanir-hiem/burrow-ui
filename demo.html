@@ -33,12 +33,12 @@ main>*{max-width:900px}
   <p class="bu-quiet">Counted a minute ago. The van comes on Thursday.</p>
 
   <section class="bu-sec" id="late"><h2>Out now <small>open a row to read more</small>
-    <span class="bu-end"><span class="bu-tabs bu-in" data-bu-nav role="group" aria-label="Order"><button class="bu-tab" aria-current="true">By date</button><button class="bu-tab">By reader</button></span></span></h2>
-    <div class="bu-rows">
-      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="bad"></i><div><b>The Lantern Atlas</b><small>Wren Alder has it. Nine days late.</small></div><div class="bu-acts"><button class="bu-btn">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
-      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="warn"></i><div><b>A Field Guide to Moss</b><small>Tomas Reed has it. One day late.</small></div><div class="bu-acts"><button class="bu-btn2">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
+    <span class="bu-end"><span class="bu-tabs bu-in" data-bu-nav role="group" aria-label="Order"><button class="bu-tab" aria-current="true">By date</button><button class="bu-tab" id="reader">By reader</button></span></span></h2>
+    <div class="bu-rows" id="out">
+      <div class="bu-row" tabindex="0" data-reader="Wren"><i class="bu-state" data-s="bad"></i><div><b>The Lantern Atlas</b><small>Wren Alder has it. Nine days late.</small></div><div class="bu-acts"><button class="bu-btn">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
+      <div class="bu-row" tabindex="0" data-reader="Tomas"><i class="bu-state" data-s="warn"></i><div><b>A Field Guide to Moss</b><small>Tomas Reed has it. One day late.</small></div><div class="bu-acts"><button class="bu-btn2">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
       <div class="bu-row" tabindex="0"><i class="bu-state" data-s="run"></i><div><b>The Quiet Kiln</b><small>Scanning page 72 of 120</small><div class="bu-meter" role="progressbar" aria-label="The Quiet Kiln" aria-valuenow="60"><i style="width:60%"></i></div></div><div class="bu-acts"><button class="bu-btn3">Stop</button></div></div>
-      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="ok"></i><div><b>Salt and Paper</b><small>Back on the shelf</small></div><small>an hour ago</small></div>
+      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="ok"></i><div><b>Salt and Paper</b><small>Back on the shelf since this morning</small></div><div class="bu-acts"><button class="bu-btn3" id="clear">Clear</button></div></div>
     </div></section>
 
   <section class="bu-sec"><h2>This year</h2>
@@ -61,18 +61,17 @@ main>*{max-width:900px}
       <textarea class="bu-field" rows="3" aria-label="The letter">Your book is due back tomorrow.</textarea>
       <button class="bu-btn2 bu-big">Send a test letter</button></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="true">The thread <small>the line that marks where you are</small></button><div class="bu-body"><div><div class="form">
-      <div class="bu-swatches" role="group" aria-label="Colour"><button aria-pressed="true" aria-label="The look's own"></button><button style="background:#3ef0ff" aria-pressed="false" aria-label="Cyan"></button><button style="background:#c78bff" aria-pressed="false" aria-label="Violet"></button><button style="background:#ff7a90" aria-pressed="false" aria-label="Rose"></button></div>
+      <div class="bu-swatches" role="group" aria-label="Colour"><button aria-pressed="true" aria-label="The look's own"></button><button style="background:#54c7ec" aria-pressed="false" aria-label="Blue"></button><button style="background:#c78bff" aria-pressed="false" aria-label="Violet"></button><button style="background:#ff7a90" aria-pressed="false" aria-label="Rose"></button></div>
       <label class="bu-opt"><span><b>No movement</b><small>Everything jumps straight to where it ends up</small></span><input type="checkbox" role="switch" class="bu-switch" id="calm"></label>
-      <label class="bu-opt"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" checked></label></div></div></div></div>
+      <label class="bu-opt"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" id="pull"></label></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="false">Backups</button><div class="bu-body"><div>The last one was made on Sunday, and it opens.</div></div></div></section>
 
   <section class="bu-sec"><h2>Icons</h2><div class="bu-acts" id="icons"></div></section>
 </main>
-<aside class="bu-detail" aria-label="Book"><div><button class="bu-btn3" id="shut">Close</button><h3 class="bu-title"></h3><p class="bu-quiet"></p>
-  <dl><dt>Shelf</dt><dd>B, third from the top</dd><dt>Bought</dt><dd>March 2019</dd></dl><div class="bu-acts"><button class="bu-btn2">Print the label</button></div></div></aside>
+<aside class="bu-detail" aria-label="Book"><div><button class="bu-btn3">Close</button><div class="bu-page"><h3 class="bu-title"></h3><p class="bu-quiet"></p>
+  <dl><dt>Shelf</dt><dd>B, third from the top</dd><dt>Bought</dt><dd>March 2019</dd></dl><div class="bu-acts"><button class="bu-btn2">Print the label</button></div></div></div></aside>
 </div>
 <dialog class="bu-pop" id="pop"><form method="dialog"><h2 class="bu-title">Close the library?</h2><p>Nobody can take a book until you open it again.</p><div class="bu-acts"><button class="bu-btn">Close it</button><button class="bu-btn3">Cancel</button></div></form></dialog>
-<div class="bu-msg" id="msg" role="status"><span></span><button class="bu-btn2">Undo</button></div>
 <script src="burrow-ui.js"></script><script src="icons.js"></script>
 <script>
 const $ = (id) => document.getElementById(id), all = (sel, from = document) => [...from.querySelectorAll(sel)];
@@ -81,36 +80,44 @@ $('icons').innerHTML = BurrowUI.ICONS.map((n) => `<span title="${n}">${BurrowUI.
 $('skin').innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
 $('skin').onchange = (e) => BurrowUI.setSkin(e.target.value);
 $('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin') || 'burrow');
-$('calm').onchange = (e) => document.documentElement.classList.toggle('bu-calm', e.target.checked);
 
-// the states every part answers to, set by hand: the page works without the movement script
-const pane = document.querySelector('.bu-detail'), rows = all('.bu-row[tabindex]');
-function openRow(row) {
-  const was = row?.getAttribute('aria-current') === 'true';
-  rows.forEach((r) => r.removeAttribute('aria-current'));
-  pane.toggleAttribute('data-open', !!row && !was);
-  if (!row || was) return;
-  row.setAttribute('aria-current', 'true');
-  pane.querySelector('h3').textContent = row.querySelector('b').textContent; pane.querySelector('p').textContent = row.querySelector('small').textContent;
+// ---- movement ----
+BurrowUI.start();
+$('calm').onchange = (e) => BurrowUI.set({ calm: e.target.checked });
+$('pull').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
+all('.bu-swatches>button').forEach((b) => { b.onclick = () => { all('button', b.parentElement).forEach((o) => o.setAttribute('aria-pressed', o === b)); BurrowUI.set({ colour: b.getAttribute('style')?.slice(-7) }); }; });
+
+// the thread follows by itself
+all('.bu-tab').forEach((t) => { t.onclick = () => { all('.bu-tab', t.closest('[data-bu-nav]')).forEach((o) => o.removeAttribute('aria-current')); t.setAttribute('aria-current', 'page'); if (t.closest('#late')) sort(); }; });
+all('.bu-head').forEach((h) => { h.onclick = () => BurrowUI.fold(h); });
+
+// the pane: each row gets a fresh sheet. The same row again closes it
+const main = document.querySelector('main'), sheet = document.querySelector('.bu-detail').firstElementChild, list = $('out'), rows = all('.bu-row', list);
+function open(row) {
+  if (row.getAttribute('aria-current') === 'true') return BurrowUI.detail(main, null);
+  const s = sheet.cloneNode(true);
+  s.querySelector('h3').textContent = row.querySelector('b').textContent; s.querySelector('p').textContent = row.querySelector('small').textContent;
+  s.querySelector('button').onclick = () => BurrowUI.detail(main, null);
+  BurrowUI.detail(main, s, row);
 }
-rows.forEach((r) => { r.onclick = (e) => { if (!e.target.closest('button')) openRow(r); }; r.onkeydown = (e) => { if (e.key === 'Enter' && e.target === r) openRow(r); }; });
-$('shut').onclick = () => openRow(null);
-all('.bu-tab').forEach((t) => { t.onclick = () => { all('.bu-tab', t.closest('[data-bu-nav]')).forEach((o) => o.removeAttribute('aria-current')); t.setAttribute('aria-current', 'page'); }; });
-all('.bu-head').forEach((h) => { h.onclick = () => {
-  const open = h.getAttribute('aria-expanded') !== 'true', list = h.closest('[data-bu-one]');
-  if (list) all('.bu-head', list).forEach((o) => o.setAttribute('aria-expanded', 'false'));
-  h.setAttribute('aria-expanded', open);
-}; });
-all('.bu-swatches>button').forEach((b) => { b.onclick = () => {
-  all('button', b.parentElement).forEach((o) => o.setAttribute('aria-pressed', o === b));
-  document.documentElement.style.setProperty('--bu-here-set', b.style.background || 'initial');
-}; });
+rows.forEach((r) => { r.onclick = (e) => { if (!e.target.closest('button')) open(r); }; r.onkeydown = (e) => { if (e.key === 'Enter' && e.target === r) open(r); }; });
+
+// a list in another order. The filled button stays with the top one
+function sort() {
+  const who = $('reader').hasAttribute('aria-current'), key = (r) => r.dataset.reader || 'zz';
+  BurrowUI.glide(list, () => list.append(...rows.filter((r) => r.isConnected).sort((a, b) => (who && key(a).localeCompare(key(b))) || rows.indexOf(a) - rows.indexOf(b))));
+  all('[data-reader] .bu-acts>:first-child', list).forEach((b, i) => { b.className = i ? 'bu-btn2' : 'bu-btn'; });
+}
+// a row leaves, and can come back
+$('clear').onclick = (e) => {
+  const row = e.target.closest('.bu-row'); if (row.getAttribute('aria-current')) BurrowUI.detail(main, null);
+  BurrowUI.leave(row); BurrowUI.message('Taken off the list.', { undo() { list.append(row); BurrowUI.enter(row); } });
+};
+all('[data-say]').forEach((b) => { b.onclick = () => BurrowUI.message(b.dataset.say); });
+
 const menu = (open) => { $('menu').hidden = !open; $('more').setAttribute('aria-expanded', open); };
 $('more').onclick = () => menu($('menu').hidden);
 document.addEventListener('click', (e) => { if (!e.target.closest('#more')) menu(false); });
-let timer;
-const say = (text) => { $('msg').firstElementChild.textContent = text; $('msg').setAttribute('data-open', ''); clearTimeout(timer); timer = setTimeout(hush, 6000); }, hush = () => $('msg').removeAttribute('data-open');
-all('[data-say]').forEach((b) => { b.onclick = () => say(b.dataset.say); });
-$('msg').querySelector('button').onclick = hush;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('menu').hidden) { e.preventDefault(); menu(false); $('more').focus(); } }); // prevented, so it does not also close the pane
 $('leave').onclick = () => $('pop').showModal();
 </script></body></html>

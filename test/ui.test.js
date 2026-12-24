@@ -151,7 +151,7 @@ test('a narrow window has a smaller sentence and a narrower top bar', () => {
 test('hidden hides every part', () => assert.match(css, /:root \[class\]\[hidden\]\{display:none\}/));
 test('the demo page and the README show every part', () => {
   const demo = new Set([...rd('demo.html').matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' '))), readme = rd('README.md');
-  assert.deepEqual(PARTS.filter((c) => c !== 'bu-thread' && !demo.has(c)), []); // the thread is added by the script
+  assert.deepEqual(PARTS.filter((c) => !demo.has(c)), ['bu-thread', 'bu-msg']); // the script adds these two
   assert.deepEqual(PARTS.filter((c) => !readme.includes('`' + c + '`')), []);
 });
 test('the demo page only uses classes that exist', () => {

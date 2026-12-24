@@ -31,15 +31,12 @@ An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js`, 
 <script src="node_modules/burrow-ui/icons.js"></script>
 <script>
   BurrowUI.setSkin('midnight');                      // an unknown name gives Classic
-  BurrowUI.start({ magnetic: true });                // movement; later: BurrowUI.set({ magnetic: false })
+  BurrowUI.start({ colour: '#ff4fd8' });             // movement; later: BurrowUI.set({ calm: true })
   button.innerHTML = BurrowUI.icon('bell') + 'Alerts';
 </script>
 ```
 
-An app that keeps its own class names says what leans toward the pointer, and which of those are cards:
-`BurrowUI.start({ pull: '.card,.key', card: '.card' })`.
-
-The CSS works on its own. An app that wants no movement leaves out `BurrowUI.start()`.
+The CSS works on its own: without `BurrowUI.start()` the current tab has a still line and nothing glides between places.
 
 ## Skins
 `burrow`, `daylight`, `classic`, `dark`, `sunrise`, `lilac`, `dusk`, `midnight`, `glass`, `paper`,
@@ -58,7 +55,7 @@ button has an edge on every side.
 | --- | --- | --- |
 | `bu-btn`, `bu-btn2`, `bu-btn3` | Filled button (one on a page at a time), edged button, words only. `bu-big` is taller, `bu-sq` is square, for an icon | `aria-pressed="true"` on the last two, `disabled` |
 | `bu-tabs` around `bu-tab` | Words over a rule. With `bu-in` added it has no rule and sits in a line of words. A count goes in a `<b>` | The current one has `aria-current` or `aria-selected="true"` |
-| `bu-thread` | The line that marks where you are. The script adds it to anything with `data-bu-nav`; without one the current tab draws a still line in the same place | Inline `transform` and `width`, or `transform` and `height` in a `data-bu-nav="y"` list. See [Placing the thread](#placing-the-thread) |
+| `bu-thread` | The line that marks where you are. The script adds it to anything with `data-bu-nav`; without one the current tab draws a still line in the same place | Nothing: it finds the current item by itself. See [The thread](#the-thread) |
 | `bu-bar` | An app's side bar or top bar. With a `data-bu-nav="y"` list in it, it is a side bar and hands its own colours to the parts inside | In that list `bu-tab` and `bu-fold` are centred words, and `bu-end` goes to the bottom |
 | `bu-pagebar` | A page's own bar: title and tabs left, `bu-end` right | |
 | `bu-say` | The sentence a page opens with. Its links are underlined | |
@@ -77,28 +74,50 @@ button has an edge on every side.
 | `bu-detail` | The pane beside a list: the last thing in a flex row, or in an `auto` grid column. Holds one element. It is `--bu-detail-w` wide (330px), which a page can set for itself. Under 760px it lies over the page | `data-open` |
 | `bu-menu` | A menu of buttons or links. Inside `bu-acts` or `bu-end` it opens under them, on the right | `hidden` |
 | `bu-pop` | A pop-up: `<dialog>` | `showModal()` |
-| `bu-msg` | A message at the bottom of the window: `role="status"`, words, and a button if it can be undone | `data-open` |
+| `bu-msg` | A message at the bottom of the window: words, and a button if it can be undone. `BurrowUI.message()` makes it, inside a `role="status"` | `data-open` |
 | `bu-page` | A page, or what is new in a pane: it rises in when it is shown | |
 | `bu-title`, `bu-quiet` | A heading, sized by the bar, pane or pop-up it is in; quieter words | |
 
 `hidden` hides any part. A state colours the mark, never the words.
 
-### Placing the thread
-For a script that places `bu-thread` itself:
+### The thread
+Put `data-bu-nav` on what holds the tabs, or `data-bu-nav="y"` on a side bar's list, and mark the current one with
+`aria-current` or `aria-selected="true"`. There is nothing to call: the thread glides when that changes, stays on its item
+when a size changes or a fold moves it, and marks the `bu-head` when the item is in a closed fold.
 
-- It is a direct child of the element with `data-bu-nav`, and its `transform` counts from that element's top left corner.
-- Over a rule: x is the current tab's left, y is its bottom minus 1, and `width` is the tab's width.
-- In a `data-bu-nav="y"` list: y is the current tab's top plus the list's `scrollTop`, and `height` is the tab's height.
-- A tab in a closed fold still measures its full height. Look at `aria-expanded` on the fold's `bu-head`, and mark the head
-  instead when it is not `"true"`.
+A list can be drawn again with `innerHTML` as often as you like. Keep the element that has `data-bu-nav` and redraw what is in
+it: then the thread still knows where it was, and glides if the redraw made another item the current one.
 
 ## Movement
-Everything that moves shows what just changed. All of it stops when the computer asks for less motion, or with `bu-calm` on
-`<html>`, which is what `BurrowUI.set({ calm: true })` does. The magnetic pull leans nearby parts toward the pointer. Put
-`data-bu-still` on anything that should never move, such as a page someone is writing on.
+Everything that moves shows what just changed. All of it stops when the computer asks for less motion, or with
+`BurrowUI.set({ calm: true })`: then everything jumps to where it ends up.
 
-The owner's own thread colour goes in `--bu-here-set` on `<html>`. The line round what you tab to keeps the look's accent,
-so it can be seen whatever colour the thread has.
+`start()` and `set()` take the same options. An option keeps its value until it is set again, and a name they do not know is
+ignored. `set()` gives back the options as they are now.
+
+| Option | What it does |
+| --- | --- |
+| `calm` | `true`: no movement. Puts `bu-calm` on `<html>` |
+| `colour` | The owner's own thread colour, as `#rrggbb`. Goes to `--bu-here-set` on `<html>`. `''` is the look's own, and so are `#3ef0ff` (the default before 1.0) and black, which a dark look hides. `BurrowUI.readColour(value)` gives what will be used |
+| `magnetic` | `true`: buttons and tabs near the pointer lean toward it. Off by default. Put `data-bu-still` on anything that should never lean, such as a page someone is writing on |
+| `pull`, `card` | For an app with its own class names: what leans, and which of those are cards |
+
+| Call | What it does |
+| --- | --- |
+| `fold(head, open)` | Opens or closes the fold of this `bu-head`; without `open` it switches. With `data-bu-one` on the list the others close |
+| `detail(main, node, row)` | Shows `node` in the `bu-detail` right after `main`, and marks the row. Without a `bu-detail` there it makes one. `detail(main, null)` closes it, and so does Esc; focus that was in it goes back to the row |
+| `message(text, { undo, label })` | Says something for 2.6 seconds. With `undo`, a function, it has a button and stays 6 seconds, and as long as the pointer or the focus is on it |
+| `leave(el)` | A row folds away and is removed. Gives a promise |
+| `enter(el)` | A row that was just put in unfolds. It also takes back a row that is still leaving |
+| `glide(box, change)` | `change()` puts the children of `box` in another order, and they glide there |
+| `thread(nav, jump)` | Measures a thread again by hand. Hardly ever needed. With `jump` it does not glide |
+
+- Esc leaves the pane alone while a `<dialog>` or a `bu-menu` is open. An app that uses it for something else on top calls
+  `preventDefault()` or `stopPropagation()`.
+- A message lies under an open pop-up. Close the pop-up first.
+- A table row cannot get lower than its words, so in a `bu-table` `leave` and `enter` only fade.
+
+The line round what you tab to keeps the look's accent, so it can be seen whatever colour the thread has.
 
 ## Overruling it
 Every rule sits in the cascade layer `burrow`, so any plain rule in the app wins and nobody needs `!important`. That
@@ -116,8 +135,8 @@ Page layouts, anything only one app uses, and anything personal. Settings, keys 
 npm test
 ```
 
-They check that words are readable (4.5:1 or better) in every skin, with Glass measured over a white desktop, and that
-no rule can stop an app from overruling it.
+They check that words are readable (4.5:1 or better) in every skin, with Glass measured over a white desktop, that no rule
+can stop an app from overruling it, and how everything that moves behaves.
 
 ## How this was built
 I directed Claude Code (an AI coding agent), chose the look from a mock-up of all the apps side by side, and set the
