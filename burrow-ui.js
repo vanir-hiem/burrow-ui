@@ -1,7 +1,7 @@
 // Burrow UI skins and movement. Plain script, no dependencies: <script src="burrow-ui.js"></script>, then BurrowUI.start().
 // Text is never scaled or tilted, because that blurs it: the pull is a whole-pixel move.
 (function (root) {
-  const SKINS = { classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
+  const SKINS = { burrow: 'Burrow', daylight: 'Daylight', classic: 'Burrow Classic', dark: 'Dark', sunrise: 'Sunrise', lilac: 'Lilac', dusk: 'Dusk', midnight: 'Midnight', glass: 'Glass', paper: 'Paper', notebook: 'Notebook' };
   const PARTS = ['.bu-card', '.bu-btn', '.bu-btn2', '.bu-tab', '.bu-chip'].map((s) => s + ':not(:disabled)').join();
   const STILL = '[data-bu-still],dialog,[popover]'; // the browser draws pop-ups above everything, so the ring would be hidden under them
   const opt = { wave: true, ripple: true, magnetic: true, // wave: the outline; ripple: whether it moves

@@ -15,8 +15,8 @@ Each app names the version it uses, so a change here never reaches an app until 
 "dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v0.3.0" }
 ```
 
-An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js` and `LICENSE-feather.txt` from the
-tagged version when it is built.
+An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js`, `LICENSE-feather.txt` and the
+`fonts` folder from the tagged version when it is built. The folder stays beside the css.
 
 ## Use
 
@@ -42,9 +42,9 @@ An app that keeps its own class names tells the movement what to use:
 The CSS works on its own. An app that wants no movement leaves out `BurrowUI.start()`.
 
 ## Skins
-`classic`, `dark`, `sunrise`, `lilac`, `dusk`, `midnight`, `glass`, `paper`, `notebook`. A skin only sets values
-(`--bu-page`, `--bu-card`, `--bu-ink`, `--bu-main`, …); the parts never know which one is on. Paper and Notebook
-follow the computer's light or dark setting.
+`burrow`, `daylight`, `classic`, `dark`, `sunrise`, `lilac`, `dusk`, `midnight`, `glass`, `paper`,
+`notebook`. A skin only sets values (`--bu-page`, `--bu-card`, `--bu-ink`, `--bu-main`, …); the parts never know which
+one is on. Paper and Notebook follow the computer's light or dark setting.
 
 Glass brings its own backdrop. If the app's window really is see-through, add `data-bu-see-through` to `<html>` and the
 desktop shows instead.
@@ -95,3 +95,5 @@ rules above.
 
 ## License
 MIT. The icon shapes are from [Feather](https://feathericons.com), also MIT: see [LICENSE-feather.txt](LICENSE-feather.txt).
+The typefaces, Atkinson Hyperlegible and Literata, are under the SIL Open Font License: see the two licences in
+[fonts](fonts).
