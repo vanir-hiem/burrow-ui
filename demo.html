@@ -1,53 +1,123 @@
 <!DOCTYPE html>
-<html lang="en" data-bu-skin="classic"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burrow UI</title>
+<html lang="en" data-bu-skin="burrow"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burrow UI</title>
 <link rel="stylesheet" href="burrow-ui.css">
 <style>
-.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
-.app>nav{padding:18px 12px;display:grid;gap:8px;align-content:start}
-main{padding:24px;display:grid;gap:18px;align-content:start}
-.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.cards>*{display:grid;gap:12px;align-content:start}
-.bu-field{width:100%;box-sizing:border-box}#skin{width:auto}
-@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}}
+/* the page's own layout: bar on top, then side bar, page and pane next to each other */
+.app{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;height:100vh}
+.app>header{grid-column:1/-1}
+main{padding:30px 38px 44px;overflow-y:auto}
+main>*{max-width:900px}
+.form{display:grid;gap:12px;justify-items:start}
+.form>:is(.bu-opt,.bu-field){width:100%}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.app>aside:not(.bu-detail){display:none}main{padding:22px 18px 36px}}
 </style></head>
 <body><div class="app">
-<nav class="bu-bar" aria-label="Main"><h1 class="bu-title">Burrow UI</h1>
-  <button class="bu-tab" aria-current="page">Parts</button><button class="bu-tab">Another page</button>
-  <input class="bu-field" placeholder="Search" aria-label="Search"><button class="bu-btn" data-icon="download">Export</button></nav>
+<header class="bu-bar"><h1 class="bu-title">Burrow UI<small>sample library</small></h1>
+  <nav class="bu-tabs" data-bu-nav aria-label="Library"><button class="bu-tab" aria-current="page">Books</button><button class="bu-tab">Late <b>2</b></button><button class="bu-tab">Readers</button></nav>
+  <div class="bu-end"><label for="skin">Look</label><select class="bu-field" id="skin"></select></div></header>
+<aside class="bu-bar"><h2 class="bu-title">Fernhill</h2>
+  <input class="bu-field" type="search" placeholder="Search" aria-label="Search">
+  <nav data-bu-nav="y" data-bu-one aria-label="Pages">
+    <button class="bu-tab">Today <b>3</b></button>
+    <div class="bu-fold"><button class="bu-head" aria-expanded="true">Work</button><div class="bu-body"><div><button class="bu-tab" aria-current="page">Loans</button><button class="bu-tab">Repairs</button></div></div></div>
+    <div class="bu-fold"><button class="bu-head" aria-expanded="false">Media</button><div class="bu-body"><div><button class="bu-tab">Films</button><button class="bu-tab">Records</button></div></div></div>
+    <button class="bu-tab">Recap</button>
+    <button class="bu-tab bu-end">Settings</button>
+  </nav></aside>
 <main class="bu-page">
-  <div class="line"><label for="skin">Skin</label><select class="bu-field" id="skin"></select>
-    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="wave" checked>Outline</label>
-    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="ripple" checked>Wave animation</label>
-    <label class="line"><input type="checkbox" role="switch" class="bu-switch" id="magnetic" checked>Magnetic pull</label></div>
-  <div class="line"><div class="bu-tabs" role="group" aria-label="Sample tabs"><button class="bu-tab" aria-pressed="true">Overview</button><button class="bu-tab" aria-pressed="false">History</button></div>
-    <button class="bu-btn" data-icon="check">Main button</button><button class="bu-btn2" data-icon="settings">Quiet button</button><button class="bu-btn" disabled>Not now</button></div>
-  <div class="cards">
-    <section class="bu-card"><h2 class="bu-title">Card</h2><span class="bu-quiet">Quieter words</span>
-      <div class="bu-row">Row</div><div class="bu-row bu-ok">Going well</div><div class="bu-row bu-warn">Needs a look</div><div class="bu-row bu-bad">Stopped</div>
-      <div class="line"><button class="bu-btn">Restart</button><button class="bu-btn2">Snooze</button></div></section>
-    <section class="bu-card"><h2 class="bu-title">Fields</h2><input class="bu-field" placeholder="Type here" aria-label="Sample field"><textarea class="bu-field" rows="3" aria-label="Sample text">Some text</textarea>
-      <div class="bu-meter" role="progressbar" aria-label="Sample progress" aria-valuenow="60"><i style="width:60%"></i></div>
-      <div class="line"><span class="bu-chip">Chip</span><button class="bu-chip" aria-pressed="true">Chosen</button><span class="bu-chip bu-ok">Good</span><span class="bu-chip bu-warn">Warning</span><span class="bu-chip bu-bad">Trouble</span></div></section>
-    <section class="bu-card"><h2 class="bu-title">Floating</h2>
-      <div class="bu-menu"><button>Rename</button><button>Delete</button></div>
-      <div class="bu-msg bu-ok">Saved</div><button class="bu-btn2" id="open">Open a pop-up</button></section>
-    <section class="bu-card" data-bu-still><h2 class="bu-title">Still</h2><span class="bu-quiet">No wave or pull in here</span><button class="bu-btn2">Quiet button</button></section>
-  </div>
-  <div class="line" id="icons"></div>
-</main></div>
-<dialog class="bu-pop" id="pop"><h2 class="bu-title">Pop-up</h2><p>Above everything else.</p><form method="dialog"><button class="bu-btn">Close</button></form></dialog>
+  <div class="bu-pagebar"><h2 class="bu-title">Loans</h2>
+    <nav class="bu-tabs" data-bu-nav aria-label="Loans"><button class="bu-tab" aria-current="page">Overview</button><button class="bu-tab">History</button></nav>
+    <div class="bu-end"><button class="bu-btn3" id="leave">Close the library</button><button class="bu-btn2 bu-sq" id="more" data-icon="more-horizontal" aria-label="More" aria-expanded="false"></button>
+      <div class="bu-menu" id="menu" hidden><button>Print the list <small>Ctrl P</small></button><button>Copy the list</button></div></div></div>
+  <p class="bu-say">Nine books are out, and <a href="#late">two are late</a>.</p>
+  <p class="bu-quiet">Counted a minute ago. The van comes on Thursday.</p>
+
+  <section class="bu-sec" id="late"><h2>Out now <small>open a row to read more</small>
+    <span class="bu-end"><span class="bu-tabs bu-in" data-bu-nav role="group" aria-label="Order"><button class="bu-tab" aria-current="true">By date</button><button class="bu-tab" id="reader">By reader</button></span></span></h2>
+    <div class="bu-rows" id="out">
+      <div class="bu-row" tabindex="0" data-reader="Wren"><i class="bu-state" data-s="bad"></i><div><b>The Lantern Atlas</b><small>Wren Alder has it. Nine days late.</small></div><div class="bu-acts"><button class="bu-btn">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
+      <div class="bu-row" tabindex="0" data-reader="Tomas"><i class="bu-state" data-s="warn"></i><div><b>A Field Guide to Moss</b><small>Tomas Reed has it. One day late.</small></div><div class="bu-acts"><button class="bu-btn2">Send a reminder</button><button class="bu-btn3" data-say="The late fee is gone.">Forgive</button></div></div>
+      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="run"></i><div><b>The Quiet Kiln</b><small>Scanning page 72 of 120</small><div class="bu-meter" role="progressbar" aria-label="The Quiet Kiln" aria-valuenow="60"><i style="width:60%"></i></div></div><div class="bu-acts"><button class="bu-btn3">Stop</button></div></div>
+      <div class="bu-row" tabindex="0"><i class="bu-state" data-s="ok"></i><div><b>Salt and Paper</b><small>Back on the shelf since this morning</small></div><div class="bu-acts"><button class="bu-btn3" id="clear">Clear</button></div></div>
+    </div></section>
+
+  <section class="bu-sec"><h2>This year</h2>
+    <div class="bu-figs"><div><b>412</b><small>books</small></div><div><b>37</b><small>readers</small></div><div><b>1,086</b><small>loans</small></div></div></section>
+
+  <section class="bu-sec"><h2>By month</h2>
+    <table class="bu-table"><thead><tr><th>Month</th><th data-num>Loans</th><th data-num>Late</th><th>Most read</th></tr></thead>
+      <tbody><tr><td>October</td><td data-num>104</td><td data-num>6</td><td>The Lantern Atlas<small>Eight readers</small></td></tr><tr><td>November</td><td data-num>97</td><td data-num>11</td><td>Salt and Paper</td></tr></tbody></table></section>
+
+  <section class="bu-sec"><h2>The building</h2>
+    <p><span class="bu-state" data-s="ok">Scanner ready</span> &ensp; <span class="bu-state" data-s="warn">Shelf B nearly full</span> &ensp; <span class="bu-state" data-s="bad">Printer not answering</span> &ensp; <span class="bu-state" data-s="off">Kiosk switched off</span> &ensp; <span class="bu-state" data-s="run">Copying last night's list</span></p>
+    <div class="bu-rows"><div class="bu-row"><div><b>Old maps</b><small>Twelve boxes in the back room</small></div><span class="bu-state" data-s="ok">Stored on the shelf</span></div></div></section>
+
+  <section class="bu-sec"><h2>Settings</h2>
+    <nav class="bu-tabs" data-bu-nav aria-label="Settings"><button class="bu-tab">General</button><button class="bu-tab" aria-current="page">Appearance</button><button class="bu-tab">Reminders</button><button class="bu-tab">Opening hours</button><button class="bu-tab">Shelves</button><button class="bu-tab">Readers</button><button class="bu-tab">Connections</button><button class="bu-tab">Backups</button></nav>
+    <div class="bu-fold"><button class="bu-head" aria-expanded="true">Reminders <small>two kinds on</small></button><div class="bu-body"><div><div class="form">
+      <div><label class="bu-check"><input type="checkbox" checked><span>The day before</span></label><label class="bu-check"><input type="checkbox" checked><span>When it is late</span></label><label class="bu-check"><input type="checkbox"><span>Every week after</span></label></div>
+      <div role="radiogroup" aria-label="Send them by"><label class="bu-check"><input type="radio" name="by" checked><span>Letter</span></label><label class="bu-check"><input type="radio" name="by"><span>Telephone</span></label></div>
+      <input class="bu-field" placeholder="Name on the letter" aria-label="Name on the letter">
+      <textarea class="bu-field" rows="3" aria-label="The letter">Your book is due back tomorrow.</textarea>
+      <button class="bu-btn2 bu-big">Send a test letter</button></div></div></div></div>
+    <div class="bu-fold"><button class="bu-head" aria-expanded="true">The thread <small>the line that marks where you are</small></button><div class="bu-body"><div><div class="form">
+      <div class="bu-swatches" role="group" aria-label="Colour"><button aria-pressed="true" aria-label="The look's own"></button><button style="background:#54c7ec" aria-pressed="false" aria-label="Blue"></button><button style="background:#c78bff" aria-pressed="false" aria-label="Violet"></button><button style="background:#ff7a90" aria-pressed="false" aria-label="Rose"></button></div>
+      <label class="bu-opt"><span><b>No movement</b><small>Everything jumps straight to where it ends up</small></span><input type="checkbox" role="switch" class="bu-switch" id="calm"></label>
+      <label class="bu-opt"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" id="pull"></label></div></div></div></div>
+    <div class="bu-fold"><button class="bu-head" aria-expanded="false">Backups</button><div class="bu-body"><div>The last one was made on Sunday, and it opens.</div></div></div></section>
+
+  <section class="bu-sec"><h2>Icons</h2><div class="bu-acts" id="icons"></div></section>
+</main>
+<aside class="bu-detail" aria-label="Book"><div><button class="bu-btn3">Close</button><div class="bu-page"><h3 class="bu-title"></h3><p class="bu-quiet"></p>
+  <dl><dt>Shelf</dt><dd>B, third from the top</dd><dt>Bought</dt><dd>March 2019</dd></dl><div class="bu-acts"><button class="bu-btn2">Print the label</button></div></div></div></aside>
+</div>
+<dialog class="bu-pop" id="pop"><form method="dialog"><h2 class="bu-title">Close the library?</h2><p>Nobody can take a book until you open it again.</p><div class="bu-acts"><button class="bu-btn">Close it</button><button class="bu-btn3">Cancel</button></div></form></dialog>
 <script src="burrow-ui.js"></script><script src="icons.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
-document.querySelectorAll('[data-icon]').forEach((b) => b.insertAdjacentHTML('afterbegin', BurrowUI.icon(b.dataset.icon, 16)));
+const $ = (id) => document.getElementById(id), all = (sel, from = document) => [...from.querySelectorAll(sel)];
+all('[data-icon]').forEach((b) => b.insertAdjacentHTML('afterbegin', BurrowUI.icon(b.dataset.icon, 16)));
 $('icons').innerHTML = BurrowUI.ICONS.map((n) => `<span title="${n}">${BurrowUI.icon(n)}</span>`).join('');
 $('skin').innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
 $('skin').onchange = (e) => BurrowUI.setSkin(e.target.value);
-$('wave').onchange = (e) => BurrowUI.set({ wave: e.target.checked });
-$('ripple').onchange = (e) => BurrowUI.set({ ripple: e.target.checked });
-$('magnetic').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
-$('open').onclick = () => $('pop').showModal();
-$('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin'));
+$('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin') || 'burrow');
+
+// ---- movement ----
 BurrowUI.start();
+$('calm').onchange = (e) => BurrowUI.set({ calm: e.target.checked });
+$('pull').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
+all('.bu-swatches>button').forEach((b) => { b.onclick = () => { all('button', b.parentElement).forEach((o) => o.setAttribute('aria-pressed', o === b)); BurrowUI.set({ colour: b.getAttribute('style')?.slice(-7) }); }; });
+
+// the thread follows by itself
+all('.bu-tab').forEach((t) => { t.onclick = () => { all('.bu-tab', t.closest('[data-bu-nav]')).forEach((o) => o.removeAttribute('aria-current')); t.setAttribute('aria-current', 'page'); if (t.closest('#late')) sort(); }; });
+all('.bu-head').forEach((h) => { h.onclick = () => BurrowUI.fold(h); });
+
+// the pane: each row gets a fresh sheet. The same row again closes it
+const main = document.querySelector('main'), sheet = document.querySelector('.bu-detail').firstElementChild, list = $('out'), rows = all('.bu-row', list);
+function open(row) {
+  if (row.getAttribute('aria-current') === 'true') return BurrowUI.detail(main, null);
+  const s = sheet.cloneNode(true);
+  s.querySelector('h3').textContent = row.querySelector('b').textContent; s.querySelector('p').textContent = row.querySelector('small').textContent;
+  s.querySelector('button').onclick = () => BurrowUI.detail(main, null);
+  BurrowUI.detail(main, s, row);
+}
+rows.forEach((r) => { r.onclick = (e) => { if (!e.target.closest('button')) open(r); }; r.onkeydown = (e) => { if (e.key === 'Enter' && e.target === r) open(r); }; });
+
+// a list in another order. The filled button stays with the top one
+function sort() {
+  const who = $('reader').hasAttribute('aria-current'), key = (r) => r.dataset.reader || 'zz';
+  BurrowUI.glide(list, () => list.append(...rows.filter((r) => r.isConnected).sort((a, b) => (who && key(a).localeCompare(key(b))) || rows.indexOf(a) - rows.indexOf(b))));
+  all('[data-reader] .bu-acts>:first-child', list).forEach((b, i) => { b.className = i ? 'bu-btn2' : 'bu-btn'; });
+}
+// a row leaves, and can come back
+$('clear').onclick = (e) => {
+  const row = e.target.closest('.bu-row'); if (row.getAttribute('aria-current')) BurrowUI.detail(main, null);
+  BurrowUI.leave(row); BurrowUI.message('Taken off the list.', { undo() { list.append(row); BurrowUI.enter(row); } });
+};
+all('[data-say]').forEach((b) => { b.onclick = () => BurrowUI.message(b.dataset.say); });
+
+const menu = (open) => { $('menu').hidden = !open; $('more').setAttribute('aria-expanded', open); };
+$('more').onclick = () => menu($('menu').hidden);
+document.addEventListener('click', (e) => { if (!e.target.closest('#more')) menu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('menu').hidden) { e.preventDefault(); menu(false); $('more').focus(); } }); // prevented, so it does not also close the pane
+$('leave').onclick = () => $('pop').showModal();
 </script></body></html>
