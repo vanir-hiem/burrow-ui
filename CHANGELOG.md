@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-25)
+- Glass lies over a gradient the owner picks: Aurora, Sunset or Tide. `BurrowUI.setGlass(back, clear)`, the list
+  `BurrowUI.BACKS`, and swatches with `data-bu-glass`. Without a call it is Aurora.
+- Clear glass: a lighter tint, the second argument of `setGlass`.
+- In Glass the quiet words, the accent and the marks are lighter, so they can be read on every gradient, also on a row that is
+  chosen or pointed at.
+- Removed: `data-bu-see-through`. Showing the desktop behind Glass broke the title bar of maximized windows. No app used it.
+
 ## 1.0.0 (2026-12-24)
 The new look: no pills, no boxes in boxes, one line that shows where you are. An app has to move its markup over: see
 "Moving an app to 1.0" in the README.
