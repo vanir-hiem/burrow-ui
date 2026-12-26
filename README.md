@@ -12,7 +12,7 @@ Open [demo.html](demo.html) to see every part in every skin.
 Each app names the version it uses, so a change here never reaches an app until that app chooses to update:
 
 ```json
-"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v1.0.0" }
+"dependencies": { "burrow-ui": "github:vanir-hiem/burrow-ui#v1.1.0" }
 ```
 
 An app that doesn't use npm copies `burrow-ui.css`, `burrow-ui.js`, `icons.js`, `LICENSE-feather.txt` and the
@@ -44,8 +44,13 @@ The CSS works on its own: without `BurrowUI.start()` the current tab has a still
 `notebook`. A skin only sets values (`--bu-page`, `--bu-card`, `--bu-ink`, `--bu-main`, …); the parts never know which
 one is on. Paper and Notebook follow the computer's light or dark setting.
 
-Glass brings its own backdrop. If the app's window really is see-through, add `data-bu-see-through` to `<html>` and the
-desktop shows instead.
+Glass lies over a gradient: `aurora`, `sunset` or `tide`, named in `BurrowUI.BACKS`. `BurrowUI.setGlass('tide', true)` picks
+one, and `true` gives a lighter tint, so more of the colour shows. It can be called in any look; only Glass shows it. An app
+offers both next to its list of looks, while Glass is on: a `bu-swatches` of buttons with `data-bu-glass="tide"`, which draw
+the gradient themselves, under "Behind the glass", and a switch called "Clear glass".
+
+Do not make a window see-through to show the desktop behind Glass. With Electron's acrylic a maximized window gets a white
+title bar that is cut off, and the desktop only shows while the window has the focus.
 
 ## Parts
 Four shapes, four jobs: a button does something, plain words go somewhere, a tick box or switch chooses, and a mark with
@@ -70,7 +75,7 @@ button has an edge on every side.
 | `bu-switch` | `<input type="checkbox" role="switch">` | `:checked`, `disabled` |
 | `bu-field` | Text box, list or text area | `disabled` |
 | `bu-meter` | Progress: `<div class="bu-meter"><i style="width:60%"></i></div>` | |
-| `bu-swatches` | Buttons that each show a colour, given as their own `background`. One without shows the look's own thread colour | `aria-pressed="true"` |
+| `bu-swatches` | Buttons that each show a colour, given as their own `background`, or a gradient for Glass, given as `data-bu-glass`. One without either shows the look's own thread colour | `aria-pressed="true"` |
 | `bu-fold` around `bu-head` and `bu-body` | Opens in one glide. `bu-head` is a button and may hold a `small`; `bu-body` comes right after it and holds one element. Padding goes on what is inside that element | `aria-expanded` on `bu-head`, nothing else. `data-bu-one` on the list: one open at a time |
 | `bu-detail` | The pane beside a list: the last thing in a flex row, or in an `auto` grid column. Holds one element. It is `--bu-detail-w` wide (330px), which a page can set for itself. Under 760px it lies over the page | `data-open` |
 | `bu-menu` | A menu of buttons or links. Inside `bu-acts` or `bu-end` it opens under them, on the right | `hidden` |
@@ -202,7 +207,7 @@ Page layouts, anything only one app uses, and anything personal. Settings, keys 
 npm test
 ```
 
-They check that words are readable (4.5:1 or better) in every skin, with Glass measured over a white desktop, that no rule
+They check that words are readable (4.5:1 or better) in every skin, with Glass measured on the brightest colour of each gradient, that no rule
 can stop an app from overruling it, how everything that moves behaves, how panels are arranged and what the checker
 reports in files.
 

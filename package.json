@@ -1,6 +1,6 @@
 {
   "name": "burrow-ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The shared look of the Burrow apps: skins, buttons, tabs, rows, movement and icons. Plain CSS and JavaScript, no dependencies.",
   "files": [
     "burrow-ui.css",

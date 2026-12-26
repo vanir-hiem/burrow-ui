@@ -12,6 +12,7 @@ function values(skin, os, set = {}) {
   const mode = v['color-scheme'] === 'light dark' ? os : v['color-scheme'];
   const read = (x) => {
     let m;
+    if (x?.endsWith(',var(--bu-glass)')) return x.replace('var(--bu-glass)', v['--bu-glass']);
     if ((m = /^var\((--[\w-]+)(?:,(.+))?\)$/.exec(x))) return read(v[m[1]] || m[2]);
     if ((m = /^light-dark\(([^,]+),([^)]+)\)$/.exec(x))) return m[mode === 'light' ? 1 : 2];
     if ((m = /^color-mix\(in srgb,(.+) (\d+)%,transparent\)$/.exec(x))) return `rgba(${rgba(read(m[1])).slice(0, 3)},${m[2] / 100})`;
@@ -19,16 +20,20 @@ function values(skin, os, set = {}) {
   };
   return (name) => { const x = read(v['--bu-' + name]); assert.ok(x, `${skin}: ${name}`); return x; };
 }
+// every look there is: Glass once for each gradient, plain and clear
+const GLASS = Object.keys(UI.BACKS).flatMap((id) => ['', '[data-bu-clear]'].map((clear) => [`glass over ${id}${clear && ', clear'}`, 'glass',
+  { ...pairs(block(`${id === 'aurora' ? ':root,' : ''}[data-bu-glass=${id}]`)), ...pairs(block(`:root[data-bu-skin=glass]${clear}`)) }]));
+const LOOKS = Object.keys(UI.SKINS).flatMap((skin) => (skin === 'glass' ? GLASS : [[skin, skin, {}]]));
 const rgba = (c) => { const m = /^rgba\((.+)\)$/.exec(c); return m ? m[1].split(',').map(Number) : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(1); };
 const over = (top, under) => { const [r, g, b, a] = rgba(top); return [r, g, b].map((v, i) => v * a + under[i] * (1 - a)); };
 const countMix = /\.bu-tab>b\{[^}]*var\(--bu-accent\) (\d+)%/.exec(css)[1] / 100; // the rest of a count's colour is ink
 const lum = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 
-for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) test(`words are readable (4.5:1) and marks visible (3:1) in ${skin}, computer set to ${os}`, () => {
-  const v = values(skin, os), bad = [];
-  // Glass is checked at its worst: over a pure white desktop
-  const page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(c, [0, 0, 0])) : [over(v('page'), [255, 255, 255])];
+for (const [look, skin, set] of LOOKS) for (const os of ['light', 'dark']) test(`words are readable (4.5:1) and marks visible (3:1) in ${look}, computer set to ${os}`, () => {
+  const v = values(skin, os, set), bad = [];
+  const tint = /^linear-gradient\((rgba\([^)]+\))/.exec(v('page'))?.[1] || 'rgba(0,0,0,0)'; // over the gradient of Glass
+  const page = v('page').startsWith('linear') ? v('page').match(/#\w{6}/g).map((c) => over(tint, over(c, [0, 0, 0]))) : [over(v('page'), [255, 255, 255])];
   const check = (what, ink, bg, least = 4.5) => { const r = ratio(over(ink, bg), bg); if (r < least) bad.push(`${what} ${r.toFixed(2)}`); };
   for (const p of page) {
     for (const where of ['page', 'side', 'float', 'card', 'side-float', 'well']) {
@@ -79,7 +84,14 @@ test('the pane beside a list is drawn on the well, and never takes on the side b
 test('no look rounds anything into a pill', () => {
   for (const [, name, size] of css.matchAll(/(--bu-r(?:-\w+)*):([^;]+);/g)) assert.equal(size, '6px', name);
 });
-test('Glass is one sheet', () => assert.ok(!css.includes('radial-gradient')));
+test('Glass lies over the gradient that was picked, or over Aurora', () => {
+  assert.deepEqual([...css.matchAll(/data-bu-glass=(\w+)/g)].map((m) => m[1]), Object.keys(UI.BACKS));
+  const attrs = new Set(), html = { dataset: {}, toggleAttribute: (k, on) => (on ? attrs.add(k) : attrs.delete(k)) };
+  globalThis.document = { documentElement: html };
+  assert.equal(UI.setGlass('tide', true), 'tide'); assert.deepEqual([html.dataset.buGlass, ...attrs], ['tide', 'data-bu-clear']);
+  assert.equal(UI.setGlass('toString'), 'aurora'); assert.deepEqual([html.dataset.buGlass, ...attrs], ['aurora']);
+  delete globalThis.document;
+});
 test('the fonts are in the package', () => {
   const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
   assert.equal(fonts.length, 4);
@@ -131,10 +143,10 @@ function grounds(skin, os, extra) {
 const least = (c, all) => Math.min(...all.map((bg) => ratio(over(c, bg), bg)));
 const COLOURS = ['#a6e22e', '#fff3a0', '#ff4fd8', '#e0a35a', '#3b6fd4', '#fafafa', '#0a0a0a', '#54c7ec', '#c78bff', '#ff7a90'];
 const hue = (c) => { const [r, g, b] = rgba(c), max = Math.max(r, g, b), d = max - Math.min(r, g, b); return d < 40 ? null : 60 * (max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4); };
-for (const skin of Object.keys(UI.SKINS)) for (const os of ['light', 'dark']) test(`a chosen thread colour is seen (3:1) and otherwise left alone in ${skin}, computer set to ${os}`, () => {
-  const bad = [], on = grounds(skin, os);
+for (const [look, skin, extra] of LOOKS) for (const os of ['light', 'dark']) test(`a chosen thread colour is seen (3:1) and otherwise left alone in ${look}, computer set to ${os}`, () => {
+  const bad = [], on = grounds(skin, os, extra);
   for (const colour of COLOURS) {
-    const page = run(colour, skin, os);
+    const page = run(colour, skin, os, { extra });
     assert.equal(page.style['--bu-here-set'], colour, 'what the app passed in is kept');
     for (const [name, all] of Object.entries(on)) {
       const shown = page.shown(name), where = `${name} ${colour} -> ${shown}`;

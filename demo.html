@@ -62,6 +62,8 @@ main>*{max-width:900px}
       <button class="bu-btn2 bu-big">Send a test letter</button></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="true">The thread <small>the line that marks where you are</small></button><div class="bu-body"><div><div class="form">
       <div class="bu-swatches" role="group" aria-label="Colour"><button aria-pressed="true" aria-label="The look's own"></button><button style="background:#54c7ec" aria-pressed="false" aria-label="Blue"></button><button style="background:#c78bff" aria-pressed="false" aria-label="Violet"></button><button style="background:#ff7a90" aria-pressed="false" aria-label="Rose"></button></div>
+      <div class="bu-opt"><span><b>Behind the glass</b><small>Shows in the look Glass</small></span><span class="bu-swatches" id="back" role="group" aria-label="Behind the glass"></span></div>
+      <label class="bu-opt"><span><b>Clear glass</b><small>A lighter tint, so more of the colour shows</small></span><input type="checkbox" role="switch" class="bu-switch" id="clear"></label>
       <label class="bu-opt"><span><b>No movement</b><small>Everything jumps straight to where it ends up</small></span><input type="checkbox" role="switch" class="bu-switch" id="calm"></label>
       <label class="bu-opt"><span><b>Magnetic pull</b><small>Buttons lean toward the pointer</small></span><input type="checkbox" role="switch" class="bu-switch" id="pull"></label></div></div></div></div>
     <div class="bu-fold"><button class="bu-head" aria-expanded="false">Backups</button><div class="bu-body"><div>The last one was made on Sunday, and it opens.</div></div></div></section>
@@ -81,11 +83,17 @@ $('skin').innerHTML = Object.entries(BurrowUI.SKINS).map(([id, name]) => `<optio
 $('skin').onchange = (e) => BurrowUI.setSkin(e.target.value);
 $('skin').value = BurrowUI.setSkin(new URLSearchParams(location.search).get('skin') || 'burrow');
 
+const glass = (id) => { const now = BurrowUI.setGlass(id, $('clear').checked); all('button', $('back')).forEach((b) => b.setAttribute('aria-pressed', b.dataset.buGlass === now)); };
+$('back').innerHTML = Object.entries(BurrowUI.BACKS).map(([id, name]) => `<button data-bu-glass="${id}" title="${name}" aria-label="${name}"></button>`).join('');
+$('back').onclick = (e) => { if (e.target.dataset.buGlass) glass(e.target.dataset.buGlass); };
+$('clear').onchange = () => glass(document.documentElement.dataset.buGlass);
+glass(new URLSearchParams(location.search).get('glass'));
+
 // ---- movement ----
 BurrowUI.start();
 $('calm').onchange = (e) => BurrowUI.set({ calm: e.target.checked });
 $('pull').onchange = (e) => BurrowUI.set({ magnetic: e.target.checked });
-all('.bu-swatches>button').forEach((b) => { b.onclick = () => { all('button', b.parentElement).forEach((o) => o.setAttribute('aria-pressed', o === b)); BurrowUI.set({ colour: b.getAttribute('style')?.slice(-7) }); }; });
+all('.bu-swatches>button:not([data-bu-glass])').forEach((b) => { b.onclick = () => { all('button', b.parentElement).forEach((o) => o.setAttribute('aria-pressed', o === b)); BurrowUI.set({ colour: b.getAttribute('style')?.slice(-7) }); }; });
 
 // the thread follows by itself
 all('.bu-tab').forEach((t) => { t.onclick = () => { all('.bu-tab', t.closest('[data-bu-nav]')).forEach((o) => o.removeAttribute('aria-current')); t.setAttribute('aria-current', 'page'); if (t.closest('#late')) sort(); }; });
