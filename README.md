@@ -44,7 +44,7 @@ The CSS works on its own: without `BurrowUI.start()` the current tab has a still
 `notebook`. A skin only sets values (`--bu-page`, `--bu-card`, `--bu-ink`, `--bu-main`, …); the parts never know which
 one is on. Paper and Notebook follow the computer's light or dark setting.
 
-Glass lies over a gradient: `aurora`, `sunset`, `tide`, `noir`, `ember`, `neon` or `volt`, named in `BurrowUI.BACKS`. `BurrowUI.setGlass('tide', true)` picks
+Glass lies over a gradient: `aurora`, `sunset`, `tide`, `noir`, `ember`, `amber`, `jade`, `cobalt` or `amethyst`, named in `BurrowUI.BACKS`. `BurrowUI.setGlass('tide', true)` picks
 one, and `true` gives a lighter tint, so more of the colour shows. It can be called in any look; only Glass shows it. An app
 offers both next to its list of looks, while Glass is on: a `bu-swatches` of buttons with `data-bu-glass="tide"`, which draw
 the gradient themselves, under "Behind the glass", and a switch called "Clear glass".

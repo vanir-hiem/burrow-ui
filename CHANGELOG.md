@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.2.0 (2026-12-27)
-- Four dark gradients behind Glass: Noir and Ember (near black), Neon and Volt (grey with a bright edge).
+- Six dark gradients behind Glass: Noir, and Ember with its glow in four more colours, Amber, Jade, Cobalt and Amethyst.
 - Every look with a gradient flows slowly: Glass, Sunrise, Lilac, Dusk and Midnight. `calm` and the computer's own setting for
   less movement hold it still.
 - Sunrise has plum words, buttons and marks on a paler sky. It was brown and orange on orange.
