@@ -194,7 +194,7 @@ test('a page gradient written another way, or a style that cannot be read, never
 });
 // ---- parts ----
 const PARTS = `bu-btn bu-btn2 bu-btn3 bu-big bu-sq bu-tabs bu-tab bu-in bu-thread bu-bar bu-pagebar bu-end bu-say bu-sec bu-figs
-  bu-rows bu-row bu-acts bu-table bu-state bu-opt bu-check bu-switch bu-field bu-meter bu-swatches bu-fold bu-head bu-body bu-detail
+  bu-rows bu-row bu-acts bu-table bu-state bu-opt bu-check bu-switch bu-field bu-pick bu-meter bu-swatches bu-fold bu-head bu-body bu-detail
   bu-menu bu-pop bu-msg bu-page bu-title bu-quiet`.split(/\s+/);
 test('the parts in the css are the parts in the list: none missing, none left over', () => {
   const inCss = new Set([...css.matchAll(/[.#](bu-[\w-]+)/g)].map((m) => m[1]));

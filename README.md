@@ -44,7 +44,7 @@ The CSS works on its own: without `BurrowUI.start()` the current tab has a still
 `notebook`. A skin only sets values (`--bu-page`, `--bu-card`, `--bu-ink`, `--bu-main`, …); the parts never know which
 one is on. Paper and Notebook follow the computer's light or dark setting.
 
-Glass lies over a gradient: `aurora`, `sunset` or `tide`, named in `BurrowUI.BACKS`. `BurrowUI.setGlass('tide', true)` picks
+Glass lies over a gradient: `aurora`, `sunset`, `tide`, `noir`, `ember`, `amber`, `jade`, `cobalt` or `amethyst`, named in `BurrowUI.BACKS`. `BurrowUI.setGlass('tide', true)` picks
 one, and `true` gives a lighter tint, so more of the colour shows. It can be called in any look; only Glass shows it. An app
 offers both next to its list of looks, while Glass is on: a `bu-swatches` of buttons with `data-bu-glass="tide"`, which draw
 the gradient themselves, under "Behind the glass", and a switch called "Clear glass".
@@ -74,6 +74,7 @@ button has an edge on every side.
 | `bu-check` | A `<label>` around a tick box or radio button and a `span` | `:checked`, `disabled` |
 | `bu-switch` | `<input type="checkbox" role="switch">` | `:checked`, `disabled` |
 | `bu-field` | Text box, list or text area | `disabled` |
+| `bu-pick` | On a `<select class="bu-field">`: its list opens as a menu in the look's own colours. An older browser shows its own list | `disabled` |
 | `bu-meter` | Progress: `<div class="bu-meter"><i style="width:60%"></i></div>` | |
 | `bu-swatches` | Buttons that each show a colour, given as their own `background`, or a gradient for Glass, given as `data-bu-glass`. One without either shows the look's own thread colour | `aria-pressed="true"` |
 | `bu-fold` around `bu-head` and `bu-body` | Opens in one glide. `bu-head` is a button and may hold a `small`; `bu-body` comes right after it and holds one element. Padding goes on what is inside that element | `aria-expanded` on `bu-head`, nothing else. `data-bu-one` on the list: one open at a time |
@@ -97,6 +98,8 @@ it: then the thread still knows where it was, and glides if the redraw made anot
 ## Movement
 Everything that moves shows what just changed. All of it stops when the computer asks for less motion, or with
 `BurrowUI.set({ calm: true })`: then everything jumps to where it ends up.
+The looks with a gradient (Glass, Sunrise, Lilac, Dusk, Midnight) flow slowly, and `calm` holds that still too. It is drawn on
+`<html>`'s `::before` and `::after`, behind the page: anything an app paints with `--bu-page` on top of it stands still.
 
 `start()` and `set()` take the same options. An option keeps its value until it is set again, and a name they do not know is
 ignored. `set()` gives back the options as they are now.
