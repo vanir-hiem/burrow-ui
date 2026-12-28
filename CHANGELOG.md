@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-27)
+- Four dark gradients behind Glass: Noir and Ember (near black), Neon and Volt (grey with a bright edge).
+- Every look with a gradient flows slowly: Glass, Sunrise, Lilac, Dusk and Midnight. `calm` and the computer's own setting for
+  less movement hold it still.
+- Sunrise has plum words, buttons and marks on a paler sky. It was brown and orange on orange.
+- `bu-pick`: a drop-down list drawn like a menu, for the list of looks.
+
 ## 1.1.0 (2026-12-25)
 - Glass lies over a gradient the owner picks: Aurora, Sunset or Tide. `BurrowUI.setGlass(back, clear)`, the list
   `BurrowUI.BACKS`, and swatches with `data-bu-glass`. Without a call it is Aurora.
